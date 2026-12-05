@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { company } from './data.mjs';
+import { services } from './content/outsourcing.mjs';
 import { icon, WA_PATH } from './icons.mjs';
 import { brand, BRAND_LABEL } from './brands.mjs';
 import { media } from './content/media.mjs';
@@ -15,11 +16,8 @@ const svcGroups = [
   ['White-label Delivery', ['outsourced-accounting']],
 ];
 
-const markSvg = `<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><rect class="mk-bg" x="1" y="1" width="38" height="38" rx="7"/><path d="M12 29V11l16 18V11" fill="none" stroke="#C9A24D" stroke-width="3.400" stroke-linejoin="miter"/></svg>`;
-// Logo slot: set media.logo (src/content/media.mjs) to show your own logo image; otherwise the default "N" mark is used.
 const safeUrl = (u) => (/^(https:\/\/|\/)[^\s"'<>]+$/.test(u || '') ? u : '');
-const mark = safeUrl(media.logo) ? `<img class="mk-img" src="${esc(safeUrl(media.logo))}" alt="" width="42" height="42" decoding="async">` : markSvg;
-export const logo = (cls = '') => `<a class="logo ${cls}" href="/" aria-label="NEXA Advisory &amp; Consulting – home">${mark}<span class="lt"><b>NEXA</b><small>Advisory &amp; Consulting</small></span></a>`;
+export const logo = (cls = '') => `<a class="logo ${cls}" href="/" aria-label="NEXA Advisory &amp; Consulting – home"><img src="/assets/img/nexa-wordmark.webp" alt="" width="600" height="126" decoding="async"></a>`;
 
 /* social + messaging links (official brand glyphs, see brands.mjs) */
 const SOC_KEY = { Instagram: 'instagram', Facebook: 'facebook', LinkedIn: 'linkedin', X: 'x' };
@@ -29,40 +27,51 @@ export const socLinks = () => Object.entries(company.social || {}).filter(([k, u
 export const icoB = (k) => `<span class="hx-ico">${brand(k)}</span>`;
 const searchBtnSvg = icon('search');
 
-function header(path, overlay) {
-  const links = [['Services', '/services'], ['Industries', '/industries'], ['Why NEXA', '/why-nexa'], ['Pricing', '/pricing'], ['About', '/about']];
-  const current = (href) => path === href || path.startsWith(href + '/') ? ' aria-current="page"' : '';
-  return `<header class="hdr${overlay ? ' hdr--over' : ''}" id="hdr">
-<div class="topbar"><div class="container"><span>${icon('mail')}<a href="mailto:${company.email}">${company.email}</a></span><span class="tb-m">${icon('globe')}${esc(company.coverage)}</span><span class="tb-r"><a class="tb-wa" href="${wa()}" rel="noopener">WhatsApp ${company.phone}</a><span class="tb-soc">${socLinks()}</span></span></div></div>
-<div class="hdr__bar"><div class="container hdr__in">${logo()}
-<nav aria-label="Primary"><ul class="nav" id="nav">
-<li class="m-only"><a class="nl" href="/">Home</a></li>
-${links.map(([label, href]) => `<li><a class="nl" href="${href}"${current(href)}>${label}</a></li>`).join('')}
-<li class="m-only"><a class="nl" href="/careers">Careers</a></li>
-<li class="m-only m-cta"><a class="btn btn--gold" href="/request-a-quote">Request a Quote</a><div class="m-soc">${socLinks()}</div><p><a href="mailto:${company.email}">${company.email}</a><br><a href="tel:${company.phone.replace(/\s/g, '')}">${company.phone}</a><br>${esc(company.coverage)}</p></li>
-</ul></nav>
-<button class="hdr-search" type="button" data-open-search aria-label="Search the site" aria-haspopup="dialog" aria-controls="sx">${searchBtnSvg}<span class="hdr-search__t">Search</span><kbd aria-hidden="true">/</kbd></button>
-<a class="btn btn--gold btn--hdr" href="/request-a-quote">Request a Quote</a>
-<button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button></div>
-<div class="progress" id="progress" aria-hidden="true"></div></div></header>`;
+function header(path) {
+  const current = (href) => path === href || (href !== '/' && path.startsWith(href + '/')) ? ' aria-current="page"' : '';
+  const link = (name, href) => `<li><a class="nl" href="${href}"${current(href)}>${name}</a></li>`;
+  const menu = (id, label, href, items, title, copy, footerLink, footerLabel) => `<li class="has-mega"><div class="nl-wrap"><a class="nl" href="${href}"${current(href)}>${label}</a><button class="nl nl-t" type="button" aria-expanded="false" aria-controls="${id}" aria-label="Show ${label} menu">${icon('chevron')}</button></div>
+    <div class="mega nx-mega" id="${id}"><div class="container nx-mega__inner"><div class="nx-mega__intro"><h2>${title}</h2><p>${copy}</p><a class="link-arrow" href="${footerLink}">${footerLabel} ${icon('arrow-right')}</a></div><ul>${items.map(([text, route, itemIcon, detail]) => `<li><a class="mi nx-mi" href="${route}"${current(route)}><span class="mi__ic">${icon(itemIcon)}</span><span><b>${esc(text)}</b>${detail ? `<small>${esc(detail)}</small>` : ''}</span>${icon('arrow-right')}</a></li>`).join('')}</ul></div></div></li>`;
+  const serviceLinks = services.map(s => [s.title, s.path, s.icon]);
+  const peopleLinks = [
+    ['Businesses', '/for-businesses', 'building', 'Recurring accounting and finance operations.'],
+    ['Accounting firms', '/for-accounting-firms', 'briefcase', 'White-label delivery and review-ready files.'],
+    ['Industry coverage', '/industries', 'layers', 'See how we scope work by sector.'],
+    ['Australian clients', '/australia', 'globe', 'Remote support for firms and businesses.'],
+  ];
+  return `<header class="hdr nx-header" id="hdr">
+    <div class="topbar"><div class="container">
+      <span>${icon('globe')} Kathmandu, Nepal · Supporting businesses across Nepal</span>
+      <div class="nx-utility"><a href="/company-profile.pdf">${icon('file-text')} Company Profile</a><a href="mailto:${company.email}">${icon('mail')} ${company.email}</a></div>
+    </div></div>
+    <div class="hdr__bar"><div class="container hdr__in">${logo()}
+      <nav aria-label="Primary"><ul class="nav" id="nav">
+        ${menu('nx-services', 'Services', '/services', serviceLinks, 'Outsourcing services', 'Choose a recurring finance workflow or scope a specialist project.', '/services', 'View all services')}
+        ${menu('nx-industries', 'Industries', '/industries', peopleLinks, 'Who we support', 'A delivery model for your business or accounting practice.', '/industries', 'View industries')}
+        ${link('Why NEXA', '/why-nexa')}${link('Pricing', '/pricing')}${link('About', '/about')}
+        <li class="m-only"><a class="nl" href="/careers">Careers</a></li>
+        <li class="m-only m-cta"><a class="btn btn--navy" href="/request-a-quote">Request a Quote</a><a class="nx-mobile-profile" href="/company-profile.pdf">Company Profile</a><div class="m-soc">${socLinks()}</div><p><a href="mailto:${company.email}">${company.email}</a></p></li>
+      </ul></nav>
+      <div class="nx-header__actions"><button class="hdr-search" type="button" data-open-search aria-label="Search the site" aria-haspopup="dialog" aria-controls="sx">${searchBtnSvg}</button><a class="btn btn--navy btn--hdr" href="/request-a-quote">Request a Quote ${icon('arrow-right')}</a></div>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+    </div><div class="progress" id="progress" aria-hidden="true"></div></div>
+  </header>`;
 }
 
 function footer() {
-  const y = new Date().getFullYear();
-  const li = (h, t) => `<li><a href="${h}">${t}</a></li>`;
-  const fs = [['accounting-bookkeeping', 'Bookkeeping & Reconciliations'], ['ap-ar', 'Payables & Receivables'], ['payroll-hr', 'Payroll Administration'], ['financial-reporting', 'Month-end & Reporting'], ['virtual-cfo', 'Virtual CFO'], ['reporting-automation', 'Reporting Automation']];
-  const fi = [['accounting-firms', 'Accounting Firms'], ['sme', 'Growing Businesses'], ['ecommerce', 'E-commerce'], ['professional-firms', 'Professional Services'], ['manufacturing', 'Manufacturing'], ['ngo-ingo', 'Nonprofits']];
-  return `<footer class="nf"><div class="container nf__grid">
-<div class="nf__brand">${logo('logo--light')}<p>Outsourced bookkeeping, reporting and finance operations for businesses and accounting practices.</p>
-<div class="nf__ct"><a href="mailto:${company.email}">${ico('mail')}${company.email}</a><a href="tel:${company.phone.replace(/\s/g, '')}">${ico('phone')}${company.phone}</a><a href="${wa()}" rel="noopener noreferrer" target="_blank">${icoB('whatsapp')}Chat on WhatsApp</a><span>${ico('globe')}${esc(company.coverage)}</span></div>
-<p class="nf__follow">Follow NEXA</p><div class="nf__soc">${socLinks()}<a href="mailto:${company.email}" aria-label="Email NEXA" title="Email" data-b="mail">${icon('mail')}</a></div>
-<a class="btn btn--gold nf__btn" href="/request-a-quote">Request a Quote ${icon('arrow-right')}</a></div>
-<div><h4>Company</h4><ul>${li('/about', 'About NEXA')}${li('/why-nexa', 'Why NEXA')}${li('/for-accounting-firms', 'For Accounting Firms')}${li('/for-businesses', 'For Businesses')}${li('/australia', 'Australia')}${li('/pricing', 'Pricing')}${li(company.blog, 'Blog &amp; Insights')}${li('/careers', 'Careers')}${li('/faqs', 'FAQs')}${li('/contact', 'Contact')}</ul></div>
-<div><h4>Services</h4><ul>${fs.map(([s, t]) => li('/services/' + s, esc(t))).join('')}${li('/services', '<strong>All services →</strong>')}</ul></div>
-<div><h4>Industries</h4><ul>${fi.map(([s, t]) => li('/industries/' + s, esc(t))).join('')}${li('/industries', '<strong>All industries →</strong>')}</ul></div></div>
-<div class="container nf__strip"><span>Clear scope before work begins</span><span>Structured workflows</span><span>Transparent communication</span><span>Remote-ready across time zones</span></div>
-<div class="container nf__bar"><span>&copy; <span id="yr">${y}</span> ${esc(company.name.replace(/\.+$/, ''))}. All rights reserved.</span><ul><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/terms-of-use">Terms of Use</a></li><li><a href="/disclaimer">Disclaimer</a></li><li><a href="/cookie-policy">Cookie Policy</a></li></ul><a class="nf__top totop" href="#top" id="totop" aria-label="Back to top">${icon('arrow-up')}</a><p class="nf__note">Content on this website is general information and does not replace professional advice for your specific situation.</p></div></footer>
-<div class="hx-wa"><a href="${wa('Hello NEXA, I would like to discuss my requirements.')}" target="_blank" rel="noopener" aria-label="Chat with NEXA on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${WA_PATH}"/></svg></a><span>Chat on WhatsApp</span></div>`;
+  const list = (links) => `<ul>${links.map(([label, href]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ul>`;
+  const focus = services.slice(0, 5).map(s => [s.title, s.path]);
+  return `<footer class="nf"><div class="container nx-footer">
+    <div class="nx-footer__main">
+      <div class="nx-footer__brand">${logo('logo--light')}<p>Accounting and finance outsourcing for businesses across Nepal and accounting firms abroad.</p>
+      <p class="nx-footer__location">${icon('globe')} Kathmandu, Nepal, 44600</p><div class="nf__soc">${socLinks()}</div></div>
+      <div><h2>Services</h2>${list([...focus, ['All services', '/services']])}</div>
+      <div><h2>Work with us</h2>${list([['For businesses', '/for-businesses'], ['For accounting firms', '/for-accounting-firms'], ['Industries', '/industries'], ['Australia', '/australia'], ['Pricing', '/pricing'], ['Company profile', '/company-profile.pdf']])}</div>
+      <div><h2>Contact NEXA</h2><a class="nx-footer__contact" href="mailto:${company.email}">${company.email}</a><a class="nx-footer__contact" href="tel:${company.phone.replaceAll(' ', '')}">${company.phone}</a>${list([['About us', '/about'], ['Careers', '/careers'], ['Insights', company.blog], ['FAQs', '/faqs']])}</div>
+    </div>
+    <div class="nx-footer__legal"><span>&copy; <span id="yr">${new Date().getFullYear()}</span> ${esc(company.name)}</span>${list([['Privacy', '/privacy-policy'], ['Terms', '/terms-of-use'], ['Disclaimer', '/disclaimer'], ['Cookies', '/cookie-policy']])}<a href="#top" id="totop">Back to top</a></div>
+  </div></footer>
+  <div class="hx-wa"><a href="${wa('Hello NEXA, I would like to discuss outsourcing.')}" target="_blank" rel="noopener" aria-label="Chat with NEXA on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${WA_PATH}"/></svg></a><span>Chat on WhatsApp</span></div>`;
 }
 
 /* site search dialog (populated from /assets/search-index.json by site.js) */
@@ -73,7 +82,7 @@ const heroUrl = (path) => { const h = media.heroImages || {}; const sect = '/' +
 const heroSlot = (path) => { const u = heroUrl(path); return u ? `<figure class="phero__media"><img src="${esc(u)}" alt="" width="1200" height="800" decoding="async" fetchpriority="high"></figure>` : `<div class="phero__media phero__media--empty" aria-hidden="true"><!-- Hero image slot: set a link in src/content/media.mjs -->${icon('image')}<span>Hero image</span></div>`; };
 export const homeHeroImage = () => safeUrl((media.heroImages || {})['/']) || '/assets/img/hero-mountain.jpg';
 
-export function layout({ title, desc, path, body: rawBody, overlay = true, preload = '', noindex = false, home = false, ld = [], bc = [], ogType = 'website', head = '' }) {
+export function layout({ title, desc, path, body: rawBody, preload = '', noindex = false, home = false, ld = [], bc = [], ogType = 'website', head = '' }) {
   const body = rawBody.split('%%HEROIMG%%').join(heroSlot(path));
   const url = `${company.site}${path === '/' ? '/' : path}`;
   const og = existsSync('public/assets/img/og.png') ? `<meta property="og:image" content="${company.site}/assets/img/og.png"><meta name="twitter:image" content="${company.site}/assets/img/og.png">` : '';
@@ -86,14 +95,14 @@ ${noindex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="cano
 ${safeUrl(media.favicon) ? `<link rel="icon" href="${esc(safeUrl(media.favicon))}">` : '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'}${safeUrl(media.appleTouchIcon) ? `<link rel="apple-touch-icon" href="${esc(safeUrl(media.appleTouchIcon))}">` : ''}${head}${preload ? `<link rel="preload" as="image" href="${preload}" fetchpriority="high">` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css"><script>document.documentElement.classList.add('js')</script>${lds}</head>
-<body id="top"><a class="skip" href="#main">Skip to content</a>${header(path, overlay)}<main id="main" class="${home ? 'home ' : ''}${body.includes('hx-ctaw') ? 'has-cta' : ''}">${body}</main>${footer()}${searchDialog}
+<link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/corporate.css"><script>document.documentElement.classList.add('js')</script>${lds}</head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>${header(path)}<main id="main" class="${home ? 'home ' : ''}${body.includes('hx-ctaw') ? 'has-cta' : ''}">${body}</main>${footer()}${searchDialog}
 <script src="/assets/js/site.js" defer></script></body></html>`;
 }
 
 export const crumbs = (items) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a>${items.map(([l, h]) => `<span aria-hidden="true">/</span>${h ? `<a href="${h}">${esc(l)}</a>` : `<span aria-current="page">${esc(l)}</span>`}`).join('')}</nav>`;
 const ridge = `<svg class="phero__ridge" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V180l120-70 90 50 140-110 130 100 110-60 150 90 120-80 140 100 100-60v260z" fill="#1c3d60"/><path d="M0 300V230l150-60 120 40 160-80 140 90 150-50 130 70 150-60 200 60v120z" fill="#14304F"/></svg>`;
-export const pageHero = (eyebrow, h1, lead, crumbItems, extra = '', cls = '') => `<section class="phero${cls ? ' ' + cls : ''}">${ridge}<div class="container phero__in"><div class="phero__t">${crumbs(crumbItems)}<span class="eyebrow">${esc(eyebrow)}</span><h1>${esc(h1)}</h1>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}${extra}</div>%%HEROIMG%%</div></section>`;
+export const pageHero = (eyebrow, h1, lead, crumbItems, extra = '', cls = '') => `<section class="phero${cls ? ' ' + cls : ''}">${ridge}<div class="container phero__in"><div class="phero__t">${crumbs(crumbItems)}${eyebrow ? `<span class="eyebrow">${esc(eyebrow)}</span>` : ''}<h1>${esc(h1)}</h1>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}${extra}</div>%%HEROIMG%%</div></section>`;
 export const checks = (arr, two = false) => `<ul class="checks${two ? ' checks--2' : ''}">${arr.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>`;
 const ctaPoints = [['check', 'Scope agreed in writing'], ['lock', 'Confidential handling'], ['globe', 'Remote-ready support']];
 const ext = (h) => (/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : '');

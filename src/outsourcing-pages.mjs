@@ -24,23 +24,30 @@ const pricingCards = () => `<div class="grid g3 nx-grid nx-plans">${plans.map((p
 
 export function writeOutsourcingPages(write) {
   function page(path, title, desc, body, options = {}) {
-    const { eyebrow = 'ACCOUNTING & FINANCE OUTSOURCING', trail = [[title]], action = '', ...meta } = options;
+    const { eyebrow = '', trail = [[title]], action = '', ...meta } = options;
     write(path, layout({ title: `${title} | NEXA`, desc, path, body: `${pageHero(eyebrow, title, desc, trail, action)}${body}`, ...meta }), { index: !meta.noindex });
   }
 
-  const homeDesc = 'Nepal-based outsourced bookkeeping, month-end close and finance operations for businesses and accounting firms.';
+  const homeDesc = 'NEXA provides outsourced bookkeeping, month-end reporting and finance operations for businesses across Nepal and accounting firms abroad.';
   write('/', layout({ title: 'Outsourced Accounting & Finance for Businesses and Firms | NEXA', desc: homeDesc, path: '/', home: true, body: `
-  <section class="nx-home-hero"><div class="container nx-home-hero__inner"><div>
+  <section class="nx-home-hero"><div class="container nx-home-hero__inner"><div class="nx-hero-copy">
     <span class="eyebrow">ACCOUNTING &amp; FINANCE OUTSOURCING</span>
-    <h1>Your outsourced<br>finance team.</h1>
-    <p class="lead">Hand over bookkeeping, reconciliations and month-end reporting to a Nepal-based team that works in your existing systems.</p>
-    <div class="btn-row">${btn('Request a Quote', '/request-a-quote', 'gold')}${btn('View Pricing', '/pricing', 'ghost-light')}</div>
-  </div><figure><img src="/assets/img/outsourcing.webp" alt="Remote finance collaboration at a workspace" width="1200" height="800" fetchpriority="high"><figcaption>From Nepal, across time zones</figcaption></figure></div></section>
-  ${section(heading('Choose how we work together') + cards(audiences, 2))}
-  ${section(heading('What you can outsource', 'Start with one recurring workflow or combine bookkeeping, month-end and reporting in a monthly engagement.') + cards(services.slice(0, 6)) + `<p class="nx-more">${btn('All Outsourcing Services', '/services', 'ghost')}</p>`, true)}
-  ${section(heading('What a month with NEXA looks like') + steps())}
-  ${section(heading('Monthly packages', 'Starting prices for one entity. White-label capacity and project work are quoted by scope.') + pricingCards(), true)}
-  ${section(heading('Working across borders') + cards([{ icon: 'globe', title: 'Outsourcing for Australian clients', description: 'See how we scope remote bookkeeping and white-label work for Australian businesses and practices.', path: '/australia' }, { icon: 'file-text', title: 'NEXA company profile', description: 'Download the brochure with services, engagement models and indicative USD pricing.', path: companyProfile }], 2))}
+    <h1>A finance team that works <em>the way you do.</em></h1>
+    <p class="lead">Hand over bookkeeping, reconciliations and monthly reporting to NEXA. We support businesses across Nepal and provide white-label capacity for accounting firms abroad.</p>
+    <div class="btn-row">${btn('Request a Quote', '/request-a-quote', 'gold')}<a class="nx-hero-link" href="/company-profile.pdf">View Company Profile ${icon('arrow-right')}</a></div>
+  </div><figure class="nx-home-visual">
+    <img src="/assets/img/why-nexa.webp" alt="Reviewing financial statements and working schedules" width="1200" height="800" fetchpriority="high">
+    <figcaption><span>${icon('clipboard-check')}</span><div><strong>Month-end reporting</strong><small>Reconciled balances and a clear list of open items</small></div></figcaption>
+  </figure></div></section>
+  <section class="nx-platforms" aria-label="Accounting platforms"><div class="container"><span>Work in your existing systems</span><ul><li>Xero</li><li>QuickBooks Online</li><li>MYOB</li><li>Microsoft Excel</li></ul></div></section>
+  ${section(heading('Choose the support your team needs', 'Start with one workflow or bring several finance tasks into an ongoing engagement.', 'WAYS TO WORK WITH NEXA') +
+    `<div class="nx-audiences">${audiences.map((x, i) => `<a href="${x.path}" class="nx-audience nx-audience--${i}"><div><span class="ico">${icon(x.icon)}</span><h3>${x.title}</h3><p>${x.description}</p><span class="link-arrow">Explore this option ${icon('arrow-right')}</span></div></a>`).join('')}</div>`)}
+  ${section(heading('What you can outsource', 'From the day-to-day ledger to forward-looking reports, every service starts with agreed outputs.', 'SERVICES') + cards(services.slice(0, 6)) + `<p class="nx-more">${btn('All Outsourcing Services', '/services', 'ghost')}</p>`, true)}
+  ${section(`<div class="nx-delivery"><div>${heading('Know what comes back to you', 'We agree the scope, reporting calendar and responsibilities before work begins. Each handover gives your team a clear view of completed work and open decisions.', 'HOW WE WORK')}${btn('Visit Why NEXA', '/why-nexa', 'ghost')}</div>
+  <div class="nx-workpack"><div class="nx-workpack__top"><span class="ico">${icon('file-text')}</span><div><h3>An example month-end pack</h3><p>Illustrative deliverables</p></div></div><ul>
+  <li>${icon('check')} Reconciliation schedules</li><li>${icon('check')} Monthly profit and loss and balance sheet</li><li>${icon('check')} Aged receivables and payables</li><li>${icon('check')} Open items and questions for review</li></ul></div></div>` + steps())}
+  ${section(heading('Finance support by industry', 'See what outsourcing could look like in your sector.', 'INDUSTRIES') + cards(priorityIndustries.slice(0, 6)) + `<p class="nx-more">${btn('View Industry Coverage', '/industries', 'ghost')}</p>`, true)}
+  ${section(heading('Monthly packages', 'Starting prices for one entity. White-label capacity and project work are quoted by scope.', 'PRICING') + pricingCards() + `<p class="nx-more"><a class="link-arrow" href="/pricing">Compare full plans and project fees ${icon('arrow-right')}</a></p>`)}
   ${request()}` }));
 
   page('/services', 'Accounting & finance outsourcing services', 'Choose recurring bookkeeping, month-end reporting, finance operations or a defined project.',

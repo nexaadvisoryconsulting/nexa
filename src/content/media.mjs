@@ -1,15 +1,13 @@
-// LOGO & HERO IMAGES — paste your image links here, commit, and the site rebuilds.
+// HERO IMAGES — paste your image links here, commit, and the site rebuilds.
 //
 // A value can be a full link ('https://…/photo.jpg') or a file you add to  public/assets/img/  (e.g. '/assets/img/about.webp').
 // Leave '' to keep the reserved empty space (heroes) or the default "N" mark (logo).
 // TIP: keep hero images around 1200 × 800 px and under ~200 KB (WebP or JPG). Keep full-size originals in  source-images/  (not deployed).
 //
-// LOGO      Shown in the header and footer next to the name "NEXA Advisory & Consulting" (the name itself never changes).
 // HERO      Each inner page has an image slot on the right side of its hero banner.
 //           Lookup order: exact page → section wildcard ('/services/*') → default.
 //           For the home page ('/') the image is used as the full-width hero background instead.
 export const media = {
-  logo: '/assets/img/logos.jpg',
   favicon: '/assets/img/favicon.png',
   appleTouchIcon: '/assets/img/apple-touch-icon.png',
 
@@ -26,6 +24,12 @@ export const media = {
     '/why-nexa': '/assets/img/why-nexa.webp',
     '/about': '/assets/img/about.webp',
     '/outsourcing': '/assets/img/outsourcing.webp',
+    '/for-accounting-firms': '/assets/img/about.webp',
+    '/for-businesses': '/assets/img/why-nexa.webp',
+    '/australia': '/assets/img/outsourcing.webp',
+    '/pricing': '/assets/img/services.webp',
+    '/request-a-quote': '/assets/img/contact.webp',
+    '/staff/enquiries': '/assets/img/services.webp',
 
     // The blog now lives at blog.nexa.com.np; /blog is only a redirect page.
     '/blog': '/assets/img/blogs.webp',

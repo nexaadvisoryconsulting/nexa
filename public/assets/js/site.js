@@ -26,10 +26,10 @@
     document.body.classList.toggle('nav-lock', open);
   };
   burger && burger.addEventListener('click', () => setNav(!nav.classList.contains('is-open')));
-  window.matchMedia('(min-width:1141px)').addEventListener('change', (e) => { if (e.matches) { setNav(false); closeAll(); } });
+  const desktopNav = window.matchMedia('(min-width:1141px)');
+  desktopNav.addEventListener('change', (e) => { if (e.matches) { setNav(false); closeAll(); } });
 
-  /* Mega menus & dropdowns (click/touch/keyboard; hover handled in CSS) */
-  const panels = () => $$('.mega, .dd');
+  /* Navigation disclosures support the same controls on desktop and mobile. */
   const closeAll = (except) => {
     $$('.nl-t[aria-expanded="true"]').forEach((b) => { if (b !== except) { b.setAttribute('aria-expanded', 'false'); const p = document.getElementById(b.getAttribute('aria-controls')); p && p.classList.remove('is-open'); } });
   };
@@ -46,7 +46,13 @@
     else if (nav.classList.contains('is-open')) { setNav(false); burger.focus(); }
     if (document.activeElement && document.activeElement.blur && !open) { /* keep focus */ }
   });
-  nav.addEventListener('click', (e) => { if (e.target.closest('a') && nav.classList.contains('is-open')) setNav(false); });
+  nav.addEventListener('focusout', (e) => {
+    const owner = e.target.closest('.has-mega, .has-dd');
+    if (desktopNav.matches && owner && !owner.contains(e.relatedTarget)) closeAll();
+  });
+  nav.addEventListener('click', (e) => {
+    if (e.target.closest('a') && nav.classList.contains('is-open')) setNav(false);
+  });
 
   /* Reveal on scroll */
   if ('IntersectionObserver' in window) {
