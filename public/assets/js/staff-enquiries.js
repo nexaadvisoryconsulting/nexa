@@ -3,7 +3,7 @@
   const list = document.querySelector('#staff-list');
   const logout = document.querySelector('#staff-logout');
   const status = document.querySelector('#staff-status');
-  const endpoint = '/.netlify/functions/staff-enquiries';
+  const endpoint = '/api/staff-enquiries';
   const statuses = ['new', 'contacted', 'qualified', 'proposal_sent', 'negotiation', 'converted', 'not_interested', 'closed'];
   let token;
 

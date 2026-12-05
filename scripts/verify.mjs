@@ -20,9 +20,9 @@ for (const f of html) {
   for (const [tag] of s.matchAll(/<form [^>]*>/g)) {
     if (tag.includes('class="sx__form"')) continue;
     if (tag.includes('id="staff-login"')) {
-      if (!(tag.includes('method="post"') && tag.includes('action="/.netlify/functions/staff-enquiries?action=login"'))) errs.push(`${rel}: staff credential form must POST`);
+      if (!(tag.includes('method="post"') && tag.includes('action="/api/staff-enquiries?action=login"'))) errs.push(`${rel}: staff credential form must POST`);
     } else if (tag.includes('data-enquiry')) {
-      if (!(tag.includes('method="post"') && tag.includes('action="/.netlify/functions/enquiry"'))) errs.push(`${rel}: missing enquiry endpoint`);
+      if (!(tag.includes('method="post"') && tag.includes('action="/api/enquiry"'))) errs.push(`${rel}: missing enquiry endpoint`);
     } else if (!(rel.startsWith('/careers/apply/') && tag.includes('data-formspree') && tag.includes('action="https://formspree.io/f/mpqvnlnb"'))) {
       errs.push(`${rel}: unexpected form endpoint`);
     }
@@ -74,6 +74,11 @@ for (const redirect of redirects) {
   const [old, next] = redirect.split(' ');
   if (old === next || !exists(next)) errs.push(`redirect target is invalid: ${redirect}`);
   if (locs.includes(old)) errs.push(`retired route still indexed: ${old}`);
+}
+const vercelRedirects = JSON.parse(readFileSync('vercel.json', 'utf8')).redirects;
+for (const redirect of redirects) {
+  const [source, destination] = redirect.split(' ');
+  if (!vercelRedirects.some(rule => rule.source === source && rule.destination === destination && rule.statusCode === 301)) errs.push(`Vercel redirect differs: ${redirect}`);
 }
 if (locs.includes('/staff/enquiries')) errs.push('staff dashboard must be excluded from the sitemap');
 if (/sample feedback|hx-tcard/.test(home)) errs.push('home: unverified testimonials');

@@ -12,7 +12,7 @@ function select(name, label, choices) {
 }
 export function quoteForm(type = 'proposal') {
   const isQuote = type === 'proposal';
-  return `<form class="form" action="/.netlify/functions/enquiry" method="post" data-enquiry data-success="Thank you. NEXA has received your enquiry.">
+  return `<form class="form" action="/api/enquiry" method="post" data-enquiry data-success="Thank you. NEXA has received your enquiry.">
     <input type="hidden" name="form_name" value="${type}"><p class="hp" aria-hidden="true"><label>Leave this blank <input name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
     <div class="row">${input('full_name', 'Full name', { autocomplete: 'name', required: true })}${input('work_email', 'Business email', { type: 'email', autocomplete: 'email', limit: 254, required: true })}</div>
     <div class="row">${input('company_name', 'Company', { autocomplete: 'organization', required: isQuote })}${input('country', 'Country', { autocomplete: 'country-name', required: true })}</div>

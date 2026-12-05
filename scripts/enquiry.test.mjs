@@ -7,7 +7,7 @@ const site = 'https://www.nexa.com.np';
 const lead = { form_name: 'proposal', full_name: 'Sample Contact', work_email: 'staff@example.test', country: 'Australia', company_name: 'Sample Practice', consent: 'yes', message: 'Help with a month-end close.', plan: 'growth', service: 'financial-reporting' };
 
 function submit(data, { origin = site, accept = 'application/json' } = {}) {
-  return new Request(site + '/.netlify/functions/enquiry', { method: 'POST', headers: { origin, accept }, body: new URLSearchParams(data) });
+  return new Request(site + '/api/enquiry', { method: 'POST', headers: { origin, accept }, body: new URLSearchParams(data) });
 }
 test('enquiry validates, maps, writes once, and handles a retry', async t => {
   const restore = process.env.SUPABASE_SECRET_KEY;
@@ -62,7 +62,7 @@ test('staff API verifies the authenticated profile before reading or updating le
     }
     return Response.json([{ id, status: 'new' }]);
   });
-  const call = (token, method = 'GET', body) => staff(new Request(site + '/.netlify/functions/staff-enquiries', {
+  const call = (token, method = 'GET', body) => staff(new Request(site + '/api/staff-enquiries', {
     method, headers: { Authorization: 'Bearer ' + token }, body: body && JSON.stringify(body),
   }));
   assert.equal((await call('editor')).status, 401);

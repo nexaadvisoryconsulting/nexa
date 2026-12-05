@@ -1,0 +1,147 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/services/taxation-compliance",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/company-registration",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/business-advisory",
+      "destination": "/services/virtual-cfo",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/project-finance",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/fdi-international-tax",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/valuation-transaction-advisory",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/regulatory-licensing",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/ngo-ingo",
+      "destination": "/industries/ngo-ingo",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/internal-controls-risk",
+      "destination": "/why-nexa",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/sustainability-esg",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/tender-training",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/outsourced-accounting",
+      "destination": "/outsourcing",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/startups",
+      "destination": "/industries/sme",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/retail-wholesale",
+      "destination": "/industries/ecommerce",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/real-estate",
+      "destination": "/industries/construction",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/education",
+      "destination": "/industries",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/healthcare",
+      "destination": "/industries",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/importers-exporters",
+      "destination": "/industries/manufacturing",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/agriculture",
+      "destination": "/industries",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/transport-logistics",
+      "destination": "/industries",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/consulting-practices",
+      "destination": "/industries/professional-firms",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/donor-funded",
+      "destination": "/industries/ngo-ingo",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/international-remote",
+      "destination": "/outsourcing",
+      "statusCode": 301
+    },
+    {
+      "source": "/become-a-client",
+      "destination": "/request-a-quote",
+      "statusCode": 301
+    },
+    {
+      "source": "/outsourcing.html",
+      "destination": "/outsourcing",
+      "statusCode": 301
+    },
+    {
+      "source": "/services.html",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/about.html",
+      "destination": "/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/:path*",
+      "destination": "https://blog.nexa.com.np",
+      "statusCode": 301
+    }
+  ]
+}
