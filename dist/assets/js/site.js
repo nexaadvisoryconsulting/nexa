@@ -302,7 +302,17 @@
 
   /* Forms (Formspree: AJAX with inline status; plain POST still works if JS is off) */
   const msg = (f, ok, text) => { const s = $('.form-status', f); s.innerHTML = ''; const d = document.createElement('div'); d.className = 'alert ' + (ok ? 'alert--ok' : 'alert--err'); d.textContent = text; s.appendChild(d); s.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-  $$('form[data-formspree]').forEach((f) => {
+  $$('form[data-formspree], form[data-enquiry]').forEach((f) => {
+    const isEnquiry = f.hasAttribute('data-enquiry');
+    if (isEnquiry) {
+      const query = new URLSearchParams(location.search);
+      for (const name of ['plan', 'service']) {
+        if (f.elements[name] && Array.from(f.elements[name].options).some(option => option.value === query.get(name))) f.elements[name].value = query.get(name);
+      }
+      if (query.get('audience') === 'firms') f.elements.engagement_model.value = 'White-label accounting';
+      if (query.get('audience') === 'businesses') f.elements.engagement_model.value = 'Business finance outsourcing';
+      if (query.get('market') === 'australia') f.elements.country.value = 'Australia';
+    }
     const b = $('button[type=submit]', f); const lbl = $('.lbl', b); const orig = lbl.textContent;
     f.addEventListener('submit', async (e) => {
       e.preventDefault(); $('.form-status', f).innerHTML = '';
@@ -315,7 +325,14 @@
       }
       b.disabled = true; lbl.textContent = 'Sending…'; b.insertAdjacentHTML('afterbegin', '<span class="spin" aria-hidden="true"></span>');
       try {
-        const res = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+        const values = new FormData(f);
+        if (isEnquiry) values.set('source_page', location.pathname.replace(/\/$/, ''));
+        const body = isEnquiry ? new URLSearchParams(values) : values;
+        const res = await fetch(f.action, { method: 'POST', body, headers: { Accept: 'application/json' } });
+        if (!res.ok && isEnquiry) {
+          const failure = await res.json().catch(() => ({}));
+          if (typeof failure.error === 'string') return msg(f, false, failure.error + ' You can also email info@nexa.com.np.');
+        }
         if (!res.ok) throw new Error(res.status);
         f.reset(); msg(f, true, f.dataset.success || 'Thank you. Your message has been received and our team will respond by email.');
       } catch (err) {

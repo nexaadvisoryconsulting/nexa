@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /thank-you
 Disallow: /careers/apply/
+Disallow: /staff/
 
 Sitemap: https://www.nexa.com.np/sitemap.xml
