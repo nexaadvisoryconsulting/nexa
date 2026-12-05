@@ -1,3 +1,11 @@
+@font-face {
+  font-family: Inter; src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2');
+  font-style: normal; font-weight: 100 900; font-display: optional;
+}
+@font-face {
+  font-family: 'Source Serif 4'; src: url('../fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
+  font-style: normal; font-weight: 200 900; font-display: optional;
+}
 /* Brand, navigation and page rhythm for the outsourcing website. */
 :root {
   --navy: #0b2038;
@@ -132,3 +140,59 @@
 @media (min-width:1141px) {
   .nx-header .has-mega > .nx-mega:not(.is-open) { visibility: hidden; opacity: 0; pointer-events: none; }
 }
+
+/* Responsive media, accessible motion and sticky navigation. */
+html { scroll-padding-top: 84px; }
+.nx-header { position: fixed; top: 0; }
+.nx-header button.hdr-search,
+.nx-header .burger { min-width: 44px; min-height: 44px; }
+.nx-header .burger { padding-inline: 9px; }
+.nx-header .nl-t { min-width: 34px; min-height: 40px; justify-content: center; }
+.nx-header .nx-mega { max-height: calc(100dvh - 72px); overflow: auto; overscroll-behavior: contain; }
+.nx-header .nav { overscroll-behavior: contain; }
+.nx-header .mi:focus-visible { outline-offset: -2px; }
+.nx-home-hero h1 { font-size: clamp(3rem, 5.1vw, 5.25rem); max-width: 13ch; }
+.nx-home-hero h1 em { display: block; }
+.nx-hero-points { margin: 1.3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; list-style: none; color: #cfdae6; font-size: .8rem; }
+.nx-hero-points li { display: inline-flex; align-items: center; gap: .42rem; }
+.nx-hero-points .icon { width: .95rem; height: .95rem; color: #efd49a; }
+.nx-audience { display: flex; flex-direction: column; padding: 0; overflow: clip; }
+.nx-audience__photo { overflow: hidden; aspect-ratio: 2.45; background: #173753; }
+.nx-audience__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+.nx-audience__body { padding: clamp(1.2rem, 2.8vw, 2.25rem); }
+.nx-audience__body .ico { margin-bottom: .8rem; }
+.nx-card .link-arrow { margin-top: .2rem; }
+.nx-footer__legal { padding-bottom: max(1.3rem, env(safe-area-inset-bottom)); }
+@media (hover:hover) and (pointer:fine) {
+  .nx-audience__photo img { transition: transform .45s cubic-bezier(.2,.65,.3,1); }
+  .nx-audience:hover .nx-audience__photo img { transform: scale(1.035); }
+  .nx-card { transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+  .nx-card:hover { box-shadow: 0 12px 25px #13294315; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes nx-enter { from { opacity: .65; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .js [data-nx-section].nx-in-view > .container > :where(.section-head,.nx-audiences,.nx-delivery,.nx-grid) { animation: nx-enter .42s ease-out both; }
+}
+@media (max-width:1140px) {
+  .nx-header .nx-mega { max-height: none; overflow: visible; }
+  .nx-header .nav { padding-block-end: max(3rem, env(safe-area-inset-bottom)); }
+  .nx-header .nav > li { width: 100%; }
+  .nx-header .nl-t { min-width: 44px; min-height: 44px; }
+}
+@media (max-width:850px) { .nx-home-hero h1 { font-size: clamp(2.65rem, 6.5vw, 4.35rem); } }
+@media (max-width:680px) {
+  .nx-home-hero__inner,.nx-delivery,.nx-audiences { grid-template-columns: 1fr; }
+  .nx-home-hero { padding-bottom: 3rem; }
+  .nx-hero-points { gap: .3rem .9rem; }
+  .nx-home-hero .nx-home-visual { margin-inline-end: .55rem; }
+  .nx-home-hero .nx-home-visual img { aspect-ratio: 1.46; }
+  .nx-home-hero .nx-home-visual figcaption { inset: auto .65rem .65rem; }
+  .hx-wa { transform: scale(.82); transform-origin: right bottom; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-home-hero *, [data-nx-section] *, .hx-wa * { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+.nx-home-hero h1 { max-width: 16ch; }
+@media (min-width:1141px) { .nx-home-hero h1 { font-size: clamp(4rem, 5.05vw, 5rem); } }

@@ -79,7 +79,7 @@ const searchDialog = `<div class="sx" id="sx" role="dialog" aria-modal="true" ar
 
 /* page-hero image slot: pageHero() emits %%HEROIMG%%, layout() swaps in the configured image (or the reserved empty space) */
 const heroUrl = (path) => { const h = media.heroImages || {}; const sect = '/' + path.split('/')[1]; return safeUrl(h[path] || h[sect + '/*'] || h.default || ''); };
-const heroSlot = (path) => { const u = heroUrl(path); return u ? `<figure class="phero__media"><img src="${esc(u)}" alt="" width="1200" height="800" decoding="async" fetchpriority="high"></figure>` : `<div class="phero__media phero__media--empty" aria-hidden="true"><!-- Hero image slot: set a link in src/content/media.mjs -->${icon('image')}<span>Hero image</span></div>`; };
+const heroSlot = (path) => { const u = heroUrl(path); return u ? `<figure class="phero__media"><img src="${esc(u)}" alt="" width="1200" height="800" decoding="async"></figure>` : `<div class="phero__media phero__media--empty" aria-hidden="true"><!-- Hero image slot: set a link in src/content/media.mjs -->${icon('image')}<span>Hero image</span></div>`; };
 export const homeHeroImage = () => safeUrl((media.heroImages || {})['/']) || '/assets/img/hero-mountain.jpg';
 
 export function layout({ title, desc, path, body: rawBody, preload = '', noindex = false, home = false, ld = [], bc = [], ogType = 'website', head = '' }) {
@@ -93,10 +93,10 @@ export function layout({ title, desc, path, body: rawBody, preload = '', noindex
 ${noindex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="${url}">`}
 <meta property="og:site_name" content="${esc(company.name)}"><meta property="og:type" content="${ogType}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">${og}<meta name="twitter:card" content="${og ? 'summary_large_image' : 'summary'}"><meta name="theme-color" content="#0B1F3B">
 ${safeUrl(media.favicon) ? `<link rel="icon" href="${esc(safeUrl(media.favicon))}">` : '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'}${safeUrl(media.appleTouchIcon) ? `<link rel="apple-touch-icon" href="${esc(safeUrl(media.appleTouchIcon))}">` : ''}${head}${preload ? `<link rel="preload" as="image" href="${preload}" fetchpriority="high">` : ''}
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/corporate.css"><script>document.documentElement.classList.add('js')</script>${lds}</head>
-<body id="top"><a class="skip" href="#main">Skip to content</a>${header(path)}<main id="main" class="${home ? 'home ' : ''}${body.includes('hx-ctaw') ? 'has-cta' : ''}">${body}</main>${footer()}${searchDialog}
+<body id="top"><a class="skip" href="#main">Skip to content</a>${header(path)}<main id="main" tabindex="-1" class="${home ? 'home ' : ''}${body.includes('hx-ctaw') ? 'has-cta' : ''}">${body}</main>${footer()}${searchDialog}
 <script src="/assets/js/site.js" defer></script></body></html>`;
 }
 

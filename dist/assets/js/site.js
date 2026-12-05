@@ -33,11 +33,28 @@
   const closeAll = (except) => {
     $$('.nl-t[aria-expanded="true"]').forEach((b) => { if (b !== except) { b.setAttribute('aria-expanded', 'false'); const p = document.getElementById(b.getAttribute('aria-controls')); p && p.classList.remove('is-open'); } });
   };
-  $$('.nl-t').forEach((b) => b.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const p = document.getElementById(b.getAttribute('aria-controls')); const open = b.getAttribute('aria-expanded') !== 'true';
-    closeAll(b); b.setAttribute('aria-expanded', open); p.classList.toggle('is-open', open);
-  }));
+  $$('.nl-t').forEach(button => {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    if (!panel) return;
+    const setMenu = open => {
+      closeAll(button);
+      button.setAttribute('aria-expanded', open);
+      panel.classList.toggle('is-open', open);
+    };
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      setMenu(button.getAttribute('aria-expanded') !== 'true');
+    });
+    button.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      setMenu(true);
+      const firstLink = $('.nx-mi', panel);
+      if (firstLink) {
+        requestAnimationFrame(() => requestAnimationFrame(() => firstLink.focus()));
+      }
+    });
+  });
   document.addEventListener('click', (e) => { if (!e.target.closest('.has-mega, .has-dd')) closeAll(); });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -63,6 +80,16 @@
 
   /* Home: process timeline, hero parallax, engagement-model carousel */
   const rm = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (!rm && 'IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('nx-in-view');
+        sectionObserver.unobserve(entry.target);
+      }
+    }, { threshold: 0.1 });
+    $$('[data-nx-section]').forEach(section => sectionObserver.observe(section));
+  }
   const tl = $('#hxtl');
   if (tl) { if ('IntersectionObserver' in window) { const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { tl.classList.add('in'); o.disconnect(); } }, { threshold: 0.3 }); o.observe(tl); } else tl.classList.add('in'); }
   const bg = $('#hxbg');

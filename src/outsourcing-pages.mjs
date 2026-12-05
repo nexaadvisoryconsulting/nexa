@@ -4,7 +4,7 @@ import { services, priorityIndustries, plans, delivery, questions, audienceRoute
 import { quoteForm } from './quote-form.mjs';
 
 const btn = (label, path, variant = 'navy') => `<a class="btn btn--${variant}" href="${esc(path)}">${esc(label)} ${icon('arrow-right')}</a>`;
-const section = (body, alt = false, id = '') => `<section class="section nx-section${alt ? ' section--alt' : ''}"${id ? ` id="${id}"` : ''}><div class="container">${body}</div></section>`;
+const section = (body, alt = false, id = '') => `<section data-nx-section class="section nx-section${alt ? ' section--alt' : ''}"${id ? ` id="${id}"` : ''}><div class="container">${body}</div></section>`;
 const heading = (title, copy = '', label = '') => `<div class="section-head">${label ? `<span class="eyebrow">${esc(label)}</span>` : ''}<h2>${esc(title)}</h2>${copy ? `<p class="lead">${esc(copy)}</p>` : ''}</div>`;
 const cards = (items, columns = 3) => `<div class="grid g${columns} nx-grid">${items.map(({ icon: i, title, description, path }) => path ?
   `<a href="${esc(path)}" class="card nx-card"><span class="ico">${icon(i)}</span><h3>${esc(title)}</h3><p>${esc(description)}</p><span class="link-arrow">Explore ${icon('arrow-right')}</span></a>` :
@@ -15,6 +15,17 @@ const request = (heading = 'Tell us what you want to hand over', copy = 'Share y
   ctaBand(heading, copy, ['Request a Quote', route], ['View Pricing', '/pricing']);
 
 const companyProfile = '/company-profile.pdf';
+function responsiveImage({ name, widths, sizes, alt, priority = false }) {
+  const base = '/assets/img/' + name + '-';
+  const largest = widths.at(-1);
+  const srcset = widths.map(width => `${base}${width}.webp ${width}w`).join(', ');
+  const src = `${base}${largest}.webp`;
+  return `<img src="${src}" srcset="${srcset}" sizes="${esc(sizes)}" alt="${esc(alt)}" width="${largest}" height="${Math.round(largest * 2 / 3)}"${priority ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
+}
+const examples = [
+  { name: 'practice-support', alt: 'Accounting team reviewing documents at a meeting' },
+  { name: 'business-operations', alt: 'Financial reports, a calculator and a tablet on a desk' },
+];
 const audiences = [
   { title: 'For accounting firms', icon: 'briefcase', description: 'Add white-label capacity for bookkeeping, month-end work and client-file preparation.', path: audienceRoutes.firms },
   { title: 'For businesses', icon: 'building', description: 'Hand over recurring finance tasks and get reconciled books and reporting you can use.', path: audienceRoutes.businesses },
@@ -32,16 +43,19 @@ export function writeOutsourcingPages(write) {
   write('/', layout({ title: 'Outsourced Accounting & Finance for Businesses and Firms | NEXA', desc: homeDesc, path: '/', home: true, body: `
   <section class="nx-home-hero"><div class="container nx-home-hero__inner"><div class="nx-hero-copy">
     <span class="eyebrow">ACCOUNTING &amp; FINANCE OUTSOURCING</span>
-    <h1>A finance team that works <em>the way you do.</em></h1>
-    <p class="lead">Hand over bookkeeping, reconciliations and monthly reporting to NEXA. We support businesses across Nepal and provide white-label capacity for accounting firms abroad.</p>
-    <div class="btn-row">${btn('Request a Quote', '/request-a-quote', 'gold')}<a class="nx-hero-link" href="/company-profile.pdf">View Company Profile ${icon('arrow-right')}</a></div>
+    <h1>Your outsourced <em>finance team.</em></h1>
+    <p class="lead">Bookkeeping, month-end reporting and finance operations for businesses across Nepal. White-label delivery for accounting firms abroad.</p>
+    <div class="btn-row">${btn('Request a Quote', '/request-a-quote', 'gold')}<a class="nx-hero-link" href="/services">Explore Services ${icon('arrow-right')}</a></div>
+    <ul class="nx-hero-points"><li>${icon('check')} Defined deliverables</li><li>${icon('check')} Work in your systems</li></ul>
   </div><figure class="nx-home-visual">
-    <img src="/assets/img/why-nexa.webp" alt="Reviewing financial statements and working schedules" width="1200" height="800" fetchpriority="high">
+    ${responsiveImage({ name: 'hero-review', widths: [480, 768, 1100], sizes: '(max-width: 680px) calc(100vw - 40px), (max-width: 1260px) 45vw, 575px', alt: 'Reviewing financial statements and working schedules', priority: true })}
     <figcaption><span>${icon('clipboard-check')}</span><div><strong>Month-end reporting</strong><small>Reconciled balances and a clear list of open items</small></div></figcaption>
   </figure></div></section>
   <section class="nx-platforms" aria-label="Accounting platforms"><div class="container"><span>Work in your existing systems</span><ul><li>Xero</li><li>QuickBooks Online</li><li>MYOB</li><li>Microsoft Excel</li></ul></div></section>
   ${section(heading('Choose the support your team needs', 'Start with one workflow or bring several finance tasks into an ongoing engagement.', 'WAYS TO WORK WITH NEXA') +
-    `<div class="nx-audiences">${audiences.map((x, i) => `<a href="${x.path}" class="nx-audience nx-audience--${i}"><div><span class="ico">${icon(x.icon)}</span><h3>${x.title}</h3><p>${x.description}</p><span class="link-arrow">Explore this option ${icon('arrow-right')}</span></div></a>`).join('')}</div>`)}
+    `<div class="nx-audiences">${audiences.map((x, i) => `<a href="${x.path}" class="nx-audience nx-audience--${i}">
+    <div class="nx-audience__photo">${responsiveImage({ ...examples[i], widths: [480, 800], sizes: '(max-width: 680px) calc(100vw - 40px), 40vw' })}</div>
+    <div class="nx-audience__body"><span class="ico">${icon(x.icon)}</span><h3>${x.title}</h3><p>${x.description}</p><span class="link-arrow">Explore this option ${icon('arrow-right')}</span></div></a>`).join('')}</div>`)}
   ${section(heading('What you can outsource', 'From the day-to-day ledger to forward-looking reports, every service starts with agreed outputs.', 'SERVICES') + cards(services.slice(0, 6)) + `<p class="nx-more">${btn('All Outsourcing Services', '/services', 'ghost')}</p>`, true)}
   ${section(`<div class="nx-delivery"><div>${heading('Know what comes back to you', 'We agree the scope, reporting calendar and responsibilities before work begins. Each handover gives your team a clear view of completed work and open decisions.', 'HOW WE WORK')}${btn('Visit Why NEXA', '/why-nexa', 'ghost')}</div>
   <div class="nx-workpack"><div class="nx-workpack__top"><span class="ico">${icon('file-text')}</span><div><h3>An example month-end pack</h3><p>Illustrative deliverables</p></div></div><ul>
