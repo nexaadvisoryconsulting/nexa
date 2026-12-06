@@ -1,5 +1,5 @@
 import { company } from './data.mjs';
-import { layout, pageHero, ctaBand, checks, icon, esc } from './lib.mjs';
+import { layout, pageHero, ctaBand, checks, homeHeroImage, icon, esc } from './lib.mjs';
 import { services, priorityIndustries, plans, delivery, questions, audienceRoutes } from './content/outsourcing.mjs';
 import { buyerGuides, serviceSamples, technologies } from './content/buyer-guides.mjs';
 import { quoteForm } from './quote-form.mjs';
@@ -30,7 +30,7 @@ function audienceCards() {
     const guide = buyerGuides[audience.key];
     const label = audience.key === 'firms' ? 'Explore white-label support' : 'Explore business finance support';
     return `<article class="nx-audience">
-      <h3>${audience.title}</h3><p>${audience.description}</p>
+      <span class="nx-audience__icon">${icon(audience.icon)}</span><h3>${audience.title}</h3><p>${audience.description}</p>
       <p class="nx-audience__example">Example deliverable <strong>${guide.example}</strong></p>
       <a class="link-arrow" href="${audience.path}">${label} ${icon('arrow-right')}</a>
     </article>`;
@@ -41,12 +41,12 @@ function technologyList() {
   return `<dl class="nx-tech-list">${technologies.map(tool => `<div><dt><strong>${tool.name}</strong><span>${tool.group}</span></dt><dd>${tool.use}</dd></div>`).join('')}</dl>`;
 }
 
-function samplePanel(slug, titleTag = 'h3') {
+function samplePanel(slug, { titleTag = 'h3', reviewNote = true } = {}) {
   const sample = serviceSamples[slug];
   return `<article class="nx-output" id="sample-${slug}"><div class="nx-output__heading"><span class="ico">${icon('file-text')}</span>
     <div><span class="eyebrow">Illustrative sample</span><${titleTag}>${sample.title}</${titleTag}></div></div>
     <dl>${sample.rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-    <p><strong>Review note</strong> ${sample.note}</p></article>`;
+    ${reviewNote ? `<p><strong>Review note</strong> ${sample.note}</p>` : ''}</article>`;
 }
 
 function buyerIntro(key) {
@@ -71,19 +71,30 @@ export function writeOutsourcingPages(write) {
 
   const homeDesc = 'NEXA provides outsourced bookkeeping, month-end reporting and finance operations for businesses across Nepal and accounting firms abroad.';
   write('/', layout({ title: 'Outsourced Accounting & Finance for Businesses and Firms | NEXA', desc: homeDesc, path: '/', home: true, body: `
-  <section class="nx-home-hero"><div class="container nx-home-hero__inner"><div class="nx-hero-copy">
-    <h1>Accounting and finance outsourcing</h1>
-    <p class="lead">Bookkeeping, reconciliations and month-end reporting for businesses in Nepal. White-label accounting support for practices abroad.</p>
-    <div class="btn-row">${btn('Request a Quote', '/request-a-quote')}<a class="nx-hero-link" href="/services">Browse services ${icon('arrow-right')}</a></div>
-  </div><div class="nx-hero-report">
-    ${samplePanel('financial-reporting', 'h2')}
-    <a class="link-arrow" href="${deliverablesPath}">See the full sample pack ${icon('arrow-right')}</a>
-  </div></div></section>
+  <section class="nx-home-hero">
+    <img class="nx-hero-landscape" src="${homeHeroImage()}" alt="" width="2200" height="1237" fetchpriority="high">
+    <div class="container nx-home-hero__inner"><div class="nx-hero-copy">
+      <span class="eyebrow">Accounting &amp; finance outsourcing</span>
+      <h1>Outsourced accounting <span>and finance.</span></h1>
+      <p class="lead">Bookkeeping, reconciliations and month-end reporting for businesses in Nepal. White-label accounting support for practices abroad.</p>
+      <div class="btn-row">${btn('Request a Quote', '/request-a-quote', 'gold')}<a class="btn btn--ghost-light" href="/services">Explore Services</a></div>
+    </div><div class="nx-hero-report">
+      ${samplePanel('financial-reporting', { titleTag: 'h2', reviewNote: false })}
+      <a class="link-arrow" href="${deliverablesPath}">See the full sample pack ${icon('arrow-right')}</a>
+    </div></div>
+  </section>
+  <nav class="container nx-home-shortcuts" aria-label="Popular outsourcing services"><ul>
+    ${['accounting-bookkeeping', 'financial-reporting', 'ap-ar', 'virtual-cfo'].map(slug => {
+      const service = services.find(item => item.slug === slug);
+      return `<li><a href="${service.path}">${icon(service.icon)}<span>${esc(service.title)}</span>${icon('arrow-right')}</a></li>`;
+    }).join('')}
+  </ul></nav>
   ${section(heading('Who we work with') + audienceCards(), false, 'work-with-nexa')}
-  ${section(heading('Services') + directory(services), true, 'outsourcing-services')}
-  ${section(heading('Technologies we work with') + technologyList() + `<p class="nx-more"><a class="link-arrow" href="/technologies">How we work in your systems ${icon('arrow-right')}</a></p>`, false, 'technologies')}
+  ${section(`<div class="nx-home-collection">${heading('Services', 'Hand over one finance process or combine ongoing support across your books, close and reporting.')}${directory(services)}</div>`, true, 'outsourcing-services')}
+  ${section(`<div class="nx-home-tools"><div>${heading('Technologies we work with', 'Keep your accounting and reporting workflows in the tools your team already uses.')}<a class="link-arrow" href="/technologies">How we work in your systems ${icon('arrow-right')}</a></div>
+    <ul aria-label="Supported accounting and reporting tools">${technologies.map(tool => `<li>${esc(tool.name)}</li>`).join('')}</ul></div>`, false, 'technologies')}
   ${section(heading('From setup to month-end') + steps() + `<p class="nx-more"><a class="link-arrow" href="/why-nexa">See how delivery works ${icon('arrow-right')}</a></p>`, true, 'deliverables')}
-  ${section(heading('Industries') + directory(priorityIndustries.slice(0, 6)) + `<p class="nx-more"><a class="link-arrow" href="/industries">View all industries ${icon('arrow-right')}</a></p>`, false, 'industry-coverage')}
+  ${section(`<div class="nx-home-collection"><div>${heading('Industries', 'Finance support shaped around your transactions, reporting deadlines and operating model.')}<a class="link-arrow" href="/industries">View all industries ${icon('arrow-right')}</a></div>${directory(priorityIndustries.slice(0, 6))}</div>`, false, 'industry-coverage')}
   ${section(heading('Monthly packages', 'Starting prices for one entity. White-label capacity and project work are quoted by scope.') + pricingCards() + `<p class="nx-more"><a class="link-arrow" href="/pricing">Compare full plans and project fees ${icon('arrow-right')}</a></p>`, true)}
   ${request()}` }));
 
