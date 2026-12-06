@@ -80,16 +80,6 @@
 
   /* Home: process timeline, hero parallax, engagement-model carousel */
   const rm = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if (!rm && 'IntersectionObserver' in window) {
-    const sectionObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('nx-in-view');
-        sectionObserver.unobserve(entry.target);
-      }
-    }, { threshold: 0.1 });
-    $$('[data-nx-section]').forEach(section => sectionObserver.observe(section));
-  }
   const tl = $('#hxtl');
   if (tl) { if ('IntersectionObserver' in window) { const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { tl.classList.add('in'); o.disconnect(); } }, { threshold: 0.3 }); o.observe(tl); } else tl.classList.add('in'); }
   const bg = $('#hxbg');

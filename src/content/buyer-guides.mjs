@@ -1,9 +1,9 @@
 export const technologies = [
-  { name: 'Xero', icon: 'calculator', group: 'Cloud accounting', tone: 'blue', use: 'Bank reconciliation, transaction coding, ledger review and month-end reporting.' },
-  { name: 'QuickBooks Online', icon: 'book', group: 'Cloud accounting', tone: 'green', use: 'Bookkeeping, bills, invoices, closing schedules and management reports.' },
-  { name: 'MYOB', icon: 'layers', group: 'Accounting', tone: 'purple', use: 'Ledger maintenance, reconciliations and month-end support for agreed Australian workflows.' },
-  { name: 'Microsoft Excel', icon: 'file-text', group: 'Spreadsheets & modelling', tone: 'green', use: 'Working papers, ageing schedules, cash-flow forecasts and financial models.' },
-  { name: 'Microsoft Power BI', icon: 'bar-chart', group: 'Dashboards & analytics', tone: 'gold', use: 'KPI dashboards, refresh instructions and reporting automation projects.' },
+  { name: 'Xero', group: 'Cloud accounting', use: 'Bank reconciliation, transaction coding, ledger review and month-end reporting.' },
+  { name: 'QuickBooks Online', group: 'Cloud accounting', use: 'Bookkeeping, bills, invoices, closing schedules and management reports.' },
+  { name: 'MYOB', group: 'Accounting', use: 'Ledger maintenance, reconciliations and month-end support for agreed Australian workflows.' },
+  { name: 'Microsoft Excel', group: 'Spreadsheets & modelling', use: 'Working papers, ageing schedules, cash-flow forecasts and financial models.' },
+  { name: 'Microsoft Power BI', group: 'Dashboards & analytics', use: 'KPI dashboards, refresh instructions and reporting automation projects.' },
 ];
 
 export const buyerGuides = {

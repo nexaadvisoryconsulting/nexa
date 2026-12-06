@@ -37,7 +37,10 @@ for (const f of html) {
   if (/\/blog\/index\.html$/.test(rel) && !/http-equiv="refresh"[^>]*blog\.nexa\.com\.np/.test(s)) errs.push(`${rel}: blog redirect page does not point to blog.nexa.com.np`);
   if (/href="\/blog(\/|")/.test(s) && !/\/blog\/index\.html$/.test(rel)) errs.push(`${rel}: internal /blog link (use the external blog URL)`);
   if (/data-netlify|netlify-honeypot/.test(s)) errs.push(`${rel}: leftover Netlify form attributes`);
-  if (/class="phero"|class="phero /.test(s) && !/class="phero__media/.test(s)) errs.push(`${rel}: page hero has no image slot`);
+  const hero = s.match(/<section class="(phero(?: [^"]*)?)"/);
+  if (hero && !hero[1].split(/\s+/).includes('phero--text') && !/class="phero__media/.test(s)) {
+    errs.push(`${rel}: page hero has no image slot`);
+  }
   if (!/data-open-search/.test(s) || !/id="sx"/.test(s)) errs.push(`${rel}: site search missing`);
   for (const [, t] of s.matchAll(/data-filter="#([^"]+)"/g)) if (!new RegExp(`id="${t}"`).test(s)) errs.push(`${rel}: filter target #${t} missing`);
   for (const u of ['instagram.com/nexa.advisory.consulting', 'facebook.com/nexaadvisoryandconsulting', 'linkedin.com/company/nexa-advisory-and-consulting', 'x.com/nexaadvisory_np', 'wa.me/9779768553322']) if (!s.includes(u)) errs.push(`${rel}: footer/social link missing: ${u}`);
