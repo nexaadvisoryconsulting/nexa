@@ -8,7 +8,7 @@ export const company = {
   phone: '+977 9768553322',
   whatsapp: '9779768553322', // digits only, used for wa.me links (same number as above)
   // No postal address is published anywhere on the site. This coverage line is shown wherever an address would normally appear.
-  coverage: 'Serving clients all over Nepal and globally',
+  coverage: 'Nepal-based delivery across time zones',
   // Blog is hosted separately on Blogger under our own domain. /blog redirects here and the home page shows the latest posts.
   blog: 'https://blog.nexa.com.np',
   // Appointment booking (Calendly). Order = display order on /book.
@@ -27,7 +27,7 @@ export const company = {
 };
 
 export const DISCLAIMER =
-  'All services are subject to applicable laws, professional qualifications, licensing and authorization requirements. Statutory audit, independent assurance, reserved legal work and other regulated engagements will be undertaken only where the relevant requirements are satisfied.';
+  'NEXA provides back-office accounting and finance outsourcing. Clients and their appointed advisers retain responsibility for filings, regulated advice, audit or assurance, and final approvals.';
 
 const eng = [
   ['Initial discussion', 'We listen to your situation, current records and what you need to achieve.'],

@@ -26,18 +26,35 @@
     document.body.classList.toggle('nav-lock', open);
   };
   burger && burger.addEventListener('click', () => setNav(!nav.classList.contains('is-open')));
-  window.matchMedia('(min-width:1141px)').addEventListener('change', (e) => { if (e.matches) { setNav(false); closeAll(); } });
+  const desktopNav = window.matchMedia('(min-width:1141px)');
+  desktopNav.addEventListener('change', (e) => { if (e.matches) { setNav(false); closeAll(); } });
 
-  /* Mega menus & dropdowns (click/touch/keyboard; hover handled in CSS) */
-  const panels = () => $$('.mega, .dd');
+  /* Navigation disclosures support the same controls on desktop and mobile. */
   const closeAll = (except) => {
     $$('.nl-t[aria-expanded="true"]').forEach((b) => { if (b !== except) { b.setAttribute('aria-expanded', 'false'); const p = document.getElementById(b.getAttribute('aria-controls')); p && p.classList.remove('is-open'); } });
   };
-  $$('.nl-t').forEach((b) => b.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const p = document.getElementById(b.getAttribute('aria-controls')); const open = b.getAttribute('aria-expanded') !== 'true';
-    closeAll(b); b.setAttribute('aria-expanded', open); p.classList.toggle('is-open', open);
-  }));
+  $$('.nl-t').forEach(button => {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    if (!panel) return;
+    const setMenu = open => {
+      closeAll(button);
+      button.setAttribute('aria-expanded', open);
+      panel.classList.toggle('is-open', open);
+    };
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      setMenu(button.getAttribute('aria-expanded') !== 'true');
+    });
+    button.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      setMenu(true);
+      const firstLink = $('.nx-mi', panel);
+      if (firstLink) {
+        requestAnimationFrame(() => requestAnimationFrame(() => firstLink.focus()));
+      }
+    });
+  });
   document.addEventListener('click', (e) => { if (!e.target.closest('.has-mega, .has-dd')) closeAll(); });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -46,7 +63,13 @@
     else if (nav.classList.contains('is-open')) { setNav(false); burger.focus(); }
     if (document.activeElement && document.activeElement.blur && !open) { /* keep focus */ }
   });
-  nav.addEventListener('click', (e) => { if (e.target.closest('a') && nav.classList.contains('is-open')) setNav(false); });
+  nav.addEventListener('focusout', (e) => {
+    const owner = e.target.closest('.has-mega, .has-dd');
+    if (desktopNav.matches && owner && !owner.contains(e.relatedTarget)) closeAll();
+  });
+  nav.addEventListener('click', (e) => {
+    if (e.target.closest('a') && nav.classList.contains('is-open')) setNav(false);
+  });
 
   /* Reveal on scroll */
   if ('IntersectionObserver' in window) {
@@ -57,6 +80,16 @@
 
   /* Home: process timeline, hero parallax, engagement-model carousel */
   const rm = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (!rm && 'IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('nx-in-view');
+        sectionObserver.unobserve(entry.target);
+      }
+    }, { threshold: 0.1 });
+    $$('[data-nx-section]').forEach(section => sectionObserver.observe(section));
+  }
   const tl = $('#hxtl');
   if (tl) { if ('IntersectionObserver' in window) { const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { tl.classList.add('in'); o.disconnect(); } }, { threshold: 0.3 }); o.observe(tl); } else tl.classList.add('in'); }
   const bg = $('#hxbg');
@@ -302,7 +335,17 @@
 
   /* Forms (Formspree: AJAX with inline status; plain POST still works if JS is off) */
   const msg = (f, ok, text) => { const s = $('.form-status', f); s.innerHTML = ''; const d = document.createElement('div'); d.className = 'alert ' + (ok ? 'alert--ok' : 'alert--err'); d.textContent = text; s.appendChild(d); s.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-  $$('form[data-formspree]').forEach((f) => {
+  $$('form[data-formspree], form[data-enquiry]').forEach((f) => {
+    const isEnquiry = f.hasAttribute('data-enquiry');
+    if (isEnquiry) {
+      const query = new URLSearchParams(location.search);
+      for (const name of ['plan', 'service']) {
+        if (f.elements[name] && Array.from(f.elements[name].options).some(option => option.value === query.get(name))) f.elements[name].value = query.get(name);
+      }
+      if (query.get('audience') === 'firms') f.elements.engagement_model.value = 'White-label accounting';
+      if (query.get('audience') === 'businesses') f.elements.engagement_model.value = 'Business finance outsourcing';
+      if (query.get('market') === 'australia') f.elements.country.value = 'Australia';
+    }
     const b = $('button[type=submit]', f); const lbl = $('.lbl', b); const orig = lbl.textContent;
     f.addEventListener('submit', async (e) => {
       e.preventDefault(); $('.form-status', f).innerHTML = '';
@@ -315,7 +358,14 @@
       }
       b.disabled = true; lbl.textContent = 'Sending…'; b.insertAdjacentHTML('afterbegin', '<span class="spin" aria-hidden="true"></span>');
       try {
-        const res = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+        const values = new FormData(f);
+        if (isEnquiry) values.set('source_page', location.pathname.replace(/\/$/, ''));
+        const body = isEnquiry ? new URLSearchParams(values) : values;
+        const res = await fetch(f.action, { method: 'POST', body, headers: { Accept: 'application/json' } });
+        if (!res.ok && isEnquiry) {
+          const failure = await res.json().catch(() => ({}));
+          if (typeof failure.error === 'string') return msg(f, false, failure.error + ' You can also email info@nexa.com.np.');
+        }
         if (!res.ok) throw new Error(res.status);
         f.reset(); msg(f, true, f.dataset.success || 'Thank you. Your message has been received and our team will respond by email.');
       } catch (err) {

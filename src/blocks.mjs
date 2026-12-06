@@ -70,7 +70,7 @@ const inputsByGroup = {
 };
 export const serviceInputs = (slugName) => {
   const g = svcGroups.find(([, a]) => a.includes(slugName));
-  return g ? inputsByGroup[g[0]] : inputsByGroup['Accounting & Reporting'];
+  return g ? (inputsByGroup[g[0]] || inputsByGroup['Accounting & Reporting']) : inputsByGroup['Accounting & Reporting'];
 };
 export const industryInputs = ['Recent financial records or bank statements', 'Existing registrations and prior filings', 'Details of the accounting, billing or point-of-sale systems you use', 'Key contracts, grants or funding terms, where relevant', 'Your reporting needs and deadlines'];
 

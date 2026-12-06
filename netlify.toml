@@ -30,3 +30,14 @@
   to = "https://blog.nexa.com.np"
   status = 301
   force = true
+
+# Keep the same endpoint URLs as Vercel.
+[[redirects]]
+  from = "/api/enquiry"
+  to = "/.netlify/functions/enquiry"
+  status = 200
+
+[[redirects]]
+  from = "/api/staff-enquiries"
+  to = "/.netlify/functions/staff-enquiries"
+  status = 200
