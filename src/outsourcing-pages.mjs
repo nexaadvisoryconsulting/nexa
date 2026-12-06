@@ -2,6 +2,7 @@ import { company } from './data.mjs';
 import { layout, pageHero, ctaBand, checks, icon, esc } from './lib.mjs';
 import { services, priorityIndustries, plans, delivery, questions, audienceRoutes } from './content/outsourcing.mjs';
 import { quoteForm } from './quote-form.mjs';
+import { comparisonTable, deliverablesPath, engagementAssets, planFinder, sampleWorkspace } from './engagement.mjs';
 
 const btn = (label, path, variant = 'navy') => `<a class="btn btn--${variant}" href="${esc(path)}">${esc(label)} ${icon('arrow-right')}</a>`;
 const section = (body, alt = false, id = '') => `<section data-nx-section class="section nx-section${alt ? ' section--alt' : ''}"${id ? ` id="${id}"` : ''}><div class="container">${body}</div></section>`;
@@ -59,7 +60,7 @@ export function writeOutsourcingPages(write) {
   ${section(heading('What you can outsource', 'From the day-to-day ledger to forward-looking reports, every service starts with agreed outputs.', 'SERVICES') + cards(services.slice(0, 6)) + `<p class="nx-more">${btn('All Outsourcing Services', '/services', 'ghost')}</p>`, true)}
   ${section(`<div class="nx-delivery"><div>${heading('Know what comes back to you', 'We agree the scope, reporting calendar and responsibilities before work begins. Each handover gives your team a clear view of completed work and open decisions.', 'HOW WE WORK')}${btn('Visit Why NEXA', '/why-nexa', 'ghost')}</div>
   <div class="nx-workpack"><div class="nx-workpack__top"><span class="ico">${icon('file-text')}</span><div><h3>An example month-end pack</h3><p>Illustrative deliverables</p></div></div><ul>
-  <li>${icon('check')} Reconciliation schedules</li><li>${icon('check')} Monthly profit and loss and balance sheet</li><li>${icon('check')} Aged receivables and payables</li><li>${icon('check')} Open items and questions for review</li></ul></div></div>` + steps())}
+  <li>${icon('check')} Reconciliation schedules</li><li>${icon('check')} Monthly profit and loss and balance sheet</li><li>${icon('check')} Aged receivables and payables</li><li>${icon('check')} Open items and questions for review</li></ul><a class="link-arrow" href="${deliverablesPath}">Open the sample month-end pack ${icon('arrow-right')}</a></div></div>` + steps())}
   ${section(heading('Finance support by industry', 'See what outsourcing could look like in your sector.', 'INDUSTRIES') + cards(priorityIndustries.slice(0, 6)) + `<p class="nx-more">${btn('View Industry Coverage', '/industries', 'ghost')}</p>`, true)}
   ${section(heading('Monthly packages', 'Starting prices for one entity. White-label capacity and project work are quoted by scope.', 'PRICING') + pricingCards() + `<p class="nx-more"><a class="link-arrow" href="/pricing">Compare full plans and project fees ${icon('arrow-right')}</a></p>`)}
   ${request()}` }));
@@ -106,14 +107,24 @@ export function writeOutsourcingPages(write) {
       { title: 'Review trail', icon: 'layers', description: 'Working schedules and an open-items list that shows what still needs your input.' },
       { title: 'Access and handover', icon: 'shield', description: 'Agreed access, communication channels and procedures for handing work back.' },
     ]), true) +
-    section(heading('Illustrative month-end pack', 'A typical pack can contain a reconciliation summary, aged balances, a P&L and balance sheet, and an exceptions list.') + btn('Download the Company Profile', companyProfile, 'ghost')) +
+    section(heading('Illustrative month-end pack', 'A typical pack can contain a reconciliation summary, aged balances, a P&L and balance sheet, and an exceptions list.') + btn('View the Sample Pack', deliverablesPath, 'ghost')) +
     request());
+
+  page(deliverablesPath, 'Sample finance deliverables', 'See how monthly financial reporting, cash movements and follow-up items can look in an outsourced finance engagement.',
+    section(sampleWorkspace()) +
+    section(heading('What we tailor for your team') + cards([
+      { title: 'Business owners', icon: 'bar-chart', description: 'Agree which numbers, exceptions and actions belong in your monthly management pack.', path: '/for-businesses' },
+      { title: 'Accounting practices', icon: 'briefcase', description: 'Agree the schedules, review notes and handover format for white-label work.', path: '/for-accounting-firms' },
+    ], 2), true) +
+    request('Discuss your reporting requirements', 'Tell us the reports you need and who reviews them.', '/request-a-quote?service=financial-reporting'),
+    { head: engagementAssets });
 
   page('/pricing', 'Outsourcing pricing', 'Indicative USD starting rates. Choose a monthly package or request a quote for dedicated capacity or a project.',
     section(pricingCards() + '<p class="muted nx-more">Monthly plans cover one entity. Transaction limits refer to bank and card lines. Setup, backlog, software and applicable taxes are quoted separately. Payroll covers input preparation.</p>') +
+    section(heading('Compare monthly plans') + comparisonTable() + planFinder(), true, 'compare') +
     section(heading('Projects & specialist support') +
       '<dl class="nx-prices"><div><dt>Hourly bookkeeping support</dt><dd>From USD 15/hour</dd></div><div><dt>KPI dashboard setup</dt><dd>From USD 450/project</dd></div><div><dt>Financial modelling</dt><dd>From USD 650/project</dd></div><div><dt>Automated reporting setup</dt><dd>From USD 550/project</dd></div><div><dt>Virtual CFO support</dt><dd>From USD 950/month</dd></div><div><dt>White-label or dedicated capacity</dt><dd>Custom quote</dd></div></dl>', true) +
-    section(heading('Pricing questions') + faqs()) + request());
+    section(heading('Pricing questions') + faqs()) + request(), { head: engagementAssets });
 
   page('/about', 'About NEXA', 'NEXA Advisory & Consulting is a Nepal-based accounting and finance outsourcing partner for businesses and accounting firms.',
     section(heading('Mission & vision') + cards([
@@ -125,8 +136,8 @@ export function writeOutsourcingPages(write) {
   page('/faqs', 'Outsourcing FAQs', 'Find answers about pricing, onboarding, white-label work and client approval responsibilities.',
     section(faqs()) + request());
   page('/request-a-quote', 'Request a quote', 'Tell us about your business or practice and the finance work you want to outsource.',
-    section(`<div class="detail"><div class="form-card">${quoteForm()}</div><aside><div class="panel"><h2>What happens next</h2><p>We review your workflows and estimated workload, then follow up to confirm scope, turnaround and pricing.</p></div><div class="panel"><h3>Prefer email?</h3><a href="mailto:${company.email}">${company.email}</a></div></aside></div>`) +
-    ctaBand('See the available plans', 'Compare indicative starting prices for one entity.', ['View Pricing', '/pricing'], ['Explore Services', '/services']));
+    section(`<div class="detail"><div class="form-card"><p class="nx-request-summary" data-quote-summary aria-live="polite" hidden></p>${quoteForm()}</div><aside><div class="panel"><h2>What happens next</h2><p>We review your workflows and estimated workload, then follow up to confirm scope, turnaround and pricing.</p></div><div class="panel"><h3>Prefer email?</h3><a href="mailto:${company.email}">${company.email}</a></div></aside></div>`) +
+    ctaBand('See the available plans', 'Compare indicative starting prices for one entity.', ['View Pricing', '/pricing'], ['Explore Services', '/services']), { head: engagementAssets });
   page('/staff/enquiries', 'Staff enquiries', 'Sign in to view and update enquiries from the NEXA website.',
     section(`<div class="form-card nx-staff"><form class="form" id="staff-login" method="post" action="/api/staff-enquiries?action=login"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="btn btn--navy">Sign in</button></form><button class="btn btn--ghost" id="staff-logout" type="button" hidden>Sign out</button><p id="staff-status" role="status"></p><div id="staff-list" class="grid"></div><noscript>Enable JavaScript to use the staff dashboard.</noscript></div><script src="/assets/js/staff-enquiries.js" defer></script>`),
     { noindex: true, eyebrow: 'STAFF ACCESS' });

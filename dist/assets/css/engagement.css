@@ -1,0 +1,51 @@
+.nx-comparison {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  scrollbar-color: #9b8055 #f4f5f3;
+}
+.nx-comparison table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 650px; text-align: left; }
+.nx-comparison th, .nx-comparison td { padding: 1rem .95rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.nx-comparison thead th { color: #fff; background: var(--navy); }
+.nx-comparison thead small { display: block; margin-top: .25rem; color: #e9ce99; }
+.nx-comparison tbody th { color: var(--navy); background: #f7f5ef; font-size: .87rem; }
+.nx-comparison tbody td { width: 22%; }
+.nx-comparison tr:last-child > * { border-bottom: 0; }
+.nx-swipe-hint { display: none; font-size: .84rem; color: var(--text-2); }
+.nx-finder { margin-top: 1.6rem; padding: clamp(1.15rem,3vw,2.3rem); background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.nx-finder h3 { font-size: 1.45rem; margin-bottom: .45rem; }
+.nx-finder p { color: var(--text-2); }
+.nx-finder__controls { display: grid; grid-template-columns: 1fr 1.45fr; gap: .85rem; }
+.nx-finder label { display: grid; gap: .4rem; font-weight: 600; font-size: .9rem; }
+.nx-finder select { min-width: 0; width: 100%; max-width: 100%; min-height: 46px; padding: .56rem; border: 1px solid #a5afba; border-radius: 6px; background: #fff; color: var(--navy); font: inherit; }
+.nx-finder__result { display: flex; align-items: center; gap: .85rem 1.3rem; flex-wrap: wrap; margin-top: 1.35rem; }
+.nx-finder__result p { margin: 0; font-weight: 600; color: var(--navy); }
+.nx-finder [hidden], .nx-request-summary[hidden] { display: none; }
+.nx-request-summary { color: var(--navy); background: #f7f4e8; border-radius: 6px; border-left: 3px solid #937346; padding: .8rem 1rem; font-weight: 600; }
+.nx-sample { background: #f7f8f8; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.nx-sample__intro { display: flex; gap: 1rem; align-items: center; padding: clamp(1.2rem,3.2vw,2.1rem); background: var(--navy); color: #fff; }
+.nx-sample__intro .ico { margin: 0; background: #e2c38a; color: var(--navy); }
+.nx-sample__intro h2, .nx-sample__intro p { margin: 0; color: #fff; }
+.nx-sample__intro p { margin-top: .25rem; color: #dfe6ed; }
+.nx-sample__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin: 0; padding: clamp(1rem, 2.9vw, 2rem); }
+.nx-sample__metrics div { padding: .7rem .85rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.nx-sample__metrics dt { font-size: .82rem; color: var(--text-2); }
+.nx-sample__metrics dd { margin: .1rem 0 0; color: var(--navy); font: 700 clamp(1.12rem, 3vw, 1.9rem) var(--font-serif); font-variant-numeric: tabular-nums; }
+.nx-sample__reports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; padding-inline: clamp(1rem, 2.9vw, 2rem); }
+.nx-sample__reports table { width: 100%; background: #fff; border-collapse: collapse; }
+.nx-sample__reports table caption { text-align: left; font-weight: 700; background: #ede8da; color: var(--navy); padding: .75rem .9rem; }
+.nx-sample__reports th, .nx-sample__reports td { text-align: left; padding: .6rem .85rem; border-bottom: 1px solid var(--border); }
+.nx-sample__reports tbody th { font-weight: 500; }
+.nx-sample__reports th:last-child, .nx-sample__reports td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.nx-sample__reports tbody tr:last-child { color: var(--navy); font-weight: 700; background: #edf2f4; }
+.nx-sample__queries { padding: clamp(1rem, 2.9vw, 2rem); }
+@media(max-width: 700px) {
+  .nx-swipe-hint { display: block; }
+  .nx-finder__controls, .nx-sample__reports { grid-template-columns: 1fr; }
+  .nx-sample__metrics { gap: .35rem; }
+  .nx-sample__metrics div { padding: .5rem .35rem; }
+  .nx-sample__metrics dt { font-size: .73rem; }
+  .nx-comparison th:first-child { position: sticky; left: 0; width: 135px; }
+  .nx-comparison th, .nx-comparison td { padding: .78rem .65rem; }
+}
