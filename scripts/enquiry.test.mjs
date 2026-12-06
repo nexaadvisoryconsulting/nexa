@@ -4,7 +4,7 @@ import enquiry from '../netlify/functions/enquiry.mjs';
 import staff from '../netlify/functions/staff-enquiries.mjs';
 
 const site = 'https://www.nexa.com.np';
-const lead = { form_name: 'proposal', full_name: 'Sample Contact', work_email: 'staff@example.test', country: 'Australia', company_name: 'Sample Practice', consent: 'yes', message: 'Help with a month-end close.', plan: 'growth', service: 'financial-reporting' };
+const lead = { form_name: 'proposal', full_name: 'Sample Contact', work_email: 'staff@example.test', country: 'Australia', company_name: 'Sample Practice', consent: 'yes', message: 'Help with a month-end close.', plan: 'growth', support: 'fortnightly', service: 'financial-reporting' };
 
 function submit(data, { origin = site, accept = 'application/json' } = {}) {
   return new Request(site + '/api/enquiry', { method: 'POST', headers: { origin, accept }, body: new URLSearchParams(data) });
@@ -29,6 +29,7 @@ test('enquiry validates, maps, writes once, and handles a retry', async t => {
   assert.equal((await enquiry(submit(lead, { origin: 'https://unrelated.example' }))).status, 403);
   assert.equal((await enquiry(submit({ ...lead, consent: '' }))).status, 400);
   assert.equal((await enquiry(submit({ ...lead, service: 'invalid' }))).status, 400);
+  assert.equal((await enquiry(submit({ ...lead, support: 'invalid' }))).status, 400);
   assert.equal((await enquiry(submit({ ...lead, _gotcha: 'spam' }))).status, 201);
   assert.equal(calls.length, 0);
   assert.equal((await enquiry(submit(lead))).status, 201);
@@ -36,7 +37,7 @@ test('enquiry validates, maps, writes once, and handles a retry', async t => {
   assert.equal(retry.status, 303);
   assert.equal(retry.headers.get('location'), site + '/thank-you');
   assert.equal(calls[0].submission_hash, calls[1].submission_hash);
-  assert.equal(calls[0].service_required, 'Month-end close & reporting · Plan: Growth');
+  assert.equal(calls[0].service_required, 'Month-end close & reporting · Plan: Growth · Support: Fortnightly or payroll (up to 5)');
   assert.equal(calls[0].privacy_consent, true);
 });
 

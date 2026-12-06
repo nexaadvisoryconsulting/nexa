@@ -32,7 +32,7 @@ function header(path) {
   const link = (name, href) => `<li><a class="nl" href="${href}"${current(href)}>${name}</a></li>`;
   const menu = (id, label, href, items, title, copy, footerLink, footerLabel) => `<li class="has-mega"><div class="nl-wrap"><a class="nl" href="${href}"${current(href)}>${label}</a><button class="nl nl-t" type="button" aria-expanded="false" aria-controls="${id}" aria-label="Show ${label} menu">${icon('chevron')}</button></div>
     <div class="mega nx-mega" id="${id}"><div class="container nx-mega__inner"><div class="nx-mega__intro"><h2>${title}</h2><p>${copy}</p><a class="link-arrow" href="${footerLink}">${footerLabel} ${icon('arrow-right')}</a></div><ul>${items.map(([text, route, itemIcon, detail]) => `<li><a class="mi nx-mi" href="${route}"${current(route)}><span class="mi__ic">${icon(itemIcon)}</span><span><b>${esc(text)}</b>${detail ? `<small>${esc(detail)}</small>` : ''}</span>${icon('arrow-right')}</a></li>`).join('')}</ul></div></div></li>`;
-  const serviceLinks = services.map(s => [s.title, s.path, s.icon]);
+  const serviceLinks = [...services.map(s => [s.title, s.path, s.icon]), ['Technologies we work with', '/technologies', 'laptop']];
   const peopleLinks = [
     ['Businesses', '/for-businesses', 'building', 'Recurring accounting and finance operations.'],
     ['Accounting firms', '/for-accounting-firms', 'briefcase', 'White-label delivery and review-ready files.'],
@@ -66,7 +66,7 @@ function footer() {
       <div class="nx-footer__brand">${logo('logo--light')}<p>Accounting and finance outsourcing for businesses across Nepal and accounting firms abroad.</p>
       <p class="nx-footer__location">${icon('globe')} Kathmandu, Nepal, 44600</p><div class="nf__soc">${socLinks()}</div></div>
       <div><h2>Services</h2>${list([...focus, ['All services', '/services']])}</div>
-      <div><h2>Work with us</h2>${list([['For businesses', '/for-businesses'], ['For accounting firms', '/for-accounting-firms'], ['Industries', '/industries'], ['Australia', '/australia'], ['Pricing', '/pricing'], ['Company profile', '/company-profile.pdf']])}</div>
+      <div><h2>Work with us</h2>${list([['For businesses', '/for-businesses'], ['For accounting firms', '/for-accounting-firms'], ['Industries', '/industries'], ['Australia', '/australia'], ['Pricing', '/pricing'], ['Technologies', '/technologies'], ['Company profile', '/company-profile.pdf']])}</div>
       <div><h2>Contact NEXA</h2><a class="nx-footer__contact" href="mailto:${company.email}">${company.email}</a><a class="nx-footer__contact" href="tel:${company.phone.replaceAll(' ', '')}">${company.phone}</a>${list([['About us', '/about'], ['Careers', '/careers'], ['Insights', company.blog], ['FAQs', '/faqs']])}</div>
     </div>
     <div class="nx-footer__legal"><span>&copy; <span id="yr">${new Date().getFullYear()}</span> ${esc(company.name)}</span>${list([['Privacy', '/privacy-policy'], ['Terms', '/terms-of-use'], ['Disclaimer', '/disclaimer'], ['Cookies', '/cookie-policy']])}<a href="#top" id="totop">Back to top</a></div>

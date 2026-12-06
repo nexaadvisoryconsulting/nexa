@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { services, plans } from '../../src/content/outsourcing.mjs';
-import { engagementTypes, volumes } from '../../src/quote-form.mjs';
+import { engagementTypes, supportLevels, volumes } from '../../src/quote-form.mjs';
 import { json, secretKey, sameOrigin, supabase } from '../shared/supabase.mjs';
 
 const fields = {
   full_name: 120, work_email: 254, company_name: 120, country: 120, message: 4000,
-  engagement_model: 100, estimated_workload: 100, service: 80, plan: 80, source_page: 120,
+  engagement_model: 100, estimated_workload: 100, service: 80, plan: 80, support: 80, source_page: 120,
 };
 const validation = 'Enter your name, business email, country and a short description, and confirm consent. Quote requests also require a company name.';
 
@@ -23,7 +23,8 @@ function payload(form) {
       (type === 'proposal' && !values.company_name)) return;
   const selectedService = services.find(s => s.slug === values.service);
   const plan = plans.find(p => p.slug === values.plan);
-  if ((values.service && !selectedService) || (values.plan && !plan) ||
+  const support = supportLevels.find(([value]) => value === values.support);
+  if ((values.support && !support) || (values.service && !selectedService) || (values.plan && !plan) ||
     (values.engagement_model && !engagementTypes.includes(values.engagement_model)) ||
     (values.estimated_workload && !volumes.includes(values.estimated_workload))) return;
   return {
@@ -32,7 +33,7 @@ function payload(form) {
     work_email: values.work_email.toLowerCase(),
     company_name: values.company_name || null,
     country: values.country,
-    service_required: [selectedService?.title, plan ? `Plan: ${plan.name}` : ''].filter(Boolean).join(' · ') || null,
+    service_required: [selectedService?.title, plan ? `Plan: ${plan.name}` : '', support ? `Support: ${support[1]}` : ''].filter(Boolean).join(' · ') || null,
     estimated_workload: values.estimated_workload || null,
     engagement_model: values.engagement_model || null,
     source_page: /^\/(?:request-a-quote|contact|outsourcing)$/.test(values.source_page) ? values.source_page : null,

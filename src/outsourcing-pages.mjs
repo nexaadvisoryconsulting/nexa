@@ -1,6 +1,7 @@
 import { company } from './data.mjs';
 import { layout, pageHero, ctaBand, checks, icon, esc } from './lib.mjs';
 import { services, priorityIndustries, plans, delivery, questions, audienceRoutes } from './content/outsourcing.mjs';
+import { buyerGuides, serviceSamples, technologies } from './content/buyer-guides.mjs';
 import { quoteForm } from './quote-form.mjs';
 import { comparisonTable, deliverablesPath, engagementAssets, planFinder, sampleWorkspace } from './engagement.mjs';
 
@@ -10,8 +11,8 @@ const heading = (title, copy = '', label = '') => `<div class="section-head">${l
 const cards = (items, columns = 3) => `<div class="grid g${columns} nx-grid">${items.map(({ icon: i, title, description, path }) => path ?
   `<a href="${esc(path)}" class="card nx-card"><span class="ico">${icon(i)}</span><h3>${esc(title)}</h3><p>${esc(description)}</p><span class="link-arrow">Explore ${icon('arrow-right')}</span></a>` :
   `<div class="panel nx-card"><span class="ico">${icon(i)}</span><h3>${esc(title)}</h3><p>${esc(description)}</p></div>`).join('')}</div>`;
-const steps = () => `<ol class="nx-steps">${delivery.map(([title, copy]) => `<li><h3>${esc(title)}</h3><p>${esc(copy)}</p></li>`).join('')}</ol>`;
-const faqs = () => `<div class="acc">${questions.map(([q, a]) => `<details><summary>${esc(q)}</summary><div class="ans">${esc(a)}</div></details>`).join('')}</div>`;
+const steps = (items = delivery) => `<ol class="nx-steps">${items.map(([title, copy]) => `<li><h3>${esc(title)}</h3><p>${esc(copy)}</p></li>`).join('')}</ol>`;
+const faqs = (items = questions) => `<div class="acc">${items.map(([q, a]) => `<details><summary>${esc(q)}</summary><div class="ans">${esc(a)}</div></details>`).join('')}</div>`;
 const request = (heading = 'Tell us what you want to hand over', copy = 'Share your workload, systems and deadlines. We’ll propose a starting scope and quote in USD.', route = '/request-a-quote') =>
   ctaBand(heading, copy, ['Request a Quote', route], ['View Pricing', '/pricing']);
 
@@ -23,14 +24,48 @@ function responsiveImage({ name, widths, sizes, alt, priority = false }) {
   const src = `${base}${largest}.webp`;
   return `<img src="${src}" srcset="${srcset}" sizes="${esc(sizes)}" alt="${esc(alt)}" width="${largest}" height="${Math.round(largest * 2 / 3)}"${priority ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
 }
-const examples = [
-  { name: 'practice-support', alt: 'Accounting team reviewing documents at a meeting' },
-  { name: 'business-operations', alt: 'Financial reports, a calculator and a tablet on a desk' },
-];
 const audiences = [
-  { title: 'For accounting firms', icon: 'briefcase', description: 'Add white-label capacity for bookkeeping, month-end work and client-file preparation.', path: audienceRoutes.firms },
-  { title: 'For businesses', icon: 'building', description: 'Hand over recurring finance tasks and get reconciled books and reporting you can use.', path: audienceRoutes.businesses },
+  { key: 'firms', title: 'For accounting firms', icon: 'briefcase', description: 'Add white-label capacity for bookkeeping, month-end work and client-file preparation.', path: audienceRoutes.firms, photo: 'practice-support' },
+  { key: 'businesses', title: 'For businesses', icon: 'building', description: 'Hand over bookkeeping and finance operations. Get reconciled books and reporting you can use.', path: audienceRoutes.businesses, photo: 'business-operations' },
 ];
+
+function audienceCards() {
+  return `<div class="nx-audiences">${audiences.map((audience, index) => {
+    const guide = buyerGuides[audience.key];
+    return `<a href="${audience.path}" class="nx-audience nx-audience--${index}">
+      <div class="nx-audience__photo">${responsiveImage({ name: audience.photo, alt: '', widths: [480, 800], sizes: '(max-width: 680px) calc(100vw - 40px), 48vw' })}</div>
+      <div class="nx-audience__body"><span class="ico">${icon(audience.icon)}</span><h3>${audience.title}</h3><p>${audience.description}</p>
+        <div class="nx-audience__example">${icon('file-text')} <span>Example output <strong>${guide.example}</strong></span></div>
+        <span class="link-arrow">Explore ${index === 0 ? 'white-label support' : 'business finance support'} ${icon('arrow-right')}</span></div>
+    </a>`;
+  }).join('')}</div>`;
+}
+
+function technologyCards() {
+  return `<ul class="nx-tech-grid">${technologies.map(tool => `<li class="nx-tech-card nx-tech-card--${tool.tone}">
+    <span class="ico">${icon(tool.icon)}</span><span class="nx-tech-card__group">${tool.group}</span>
+    <h3>${tool.name}</h3><p>${tool.use}</p></li>`).join('')}</ul>`;
+}
+
+function samplePanel(slug) {
+  const sample = serviceSamples[slug];
+  return `<article class="nx-output" id="sample-${slug}"><div class="nx-output__heading"><span class="ico">${icon('file-text')}</span>
+    <div><span class="eyebrow">Illustrative sample</span><h3>${sample.title}</h3></div></div>
+    <dl>${sample.rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+    <p><strong>Review note</strong> ${sample.note}</p></article>`;
+}
+
+function buyerIntro(key) {
+  const guide = buyerGuides[key];
+  return section(`<div class="nx-buyer-split"><div>${heading('What you receive', guide.benefit)}
+    ${checks(key === 'firms'
+      ? ['Bookkeeping and reconciliations in your client files', 'Month-end schedules and review-ready workpapers', 'Client queries routed through your nominated contact']
+      : ['Reconciled bank and card balances', 'A schedule of supplier bills and customer invoices by scope', 'A monthly report and follow-up list shaped around your decisions'])}
+    <p class="nx-more">${btn(guide.quote, '/request-a-quote?audience=' + key)}</p></div>${samplePanel(guide.sample)}</div>`);
+}
+
+const firstMonth = key => section(heading('Your first month with NEXA', 'We confirm the schedule and review process before the first handover.') + steps(buyerGuides[key].workflow), true);
+const buyerFaqs = key => section(heading('Questions about getting started') + faqs(buyerGuides[key].questions));
 
 const pricingCards = () => `<div class="grid g3 nx-grid nx-plans">${plans.map((plan, index) => `<article class="panel nx-plan${index === 1 ? ' nx-plan--highlight' : ''}"><h3>${plan.name}</h3><p>${plan.description}</p><p class="nx-rate"><span>From USD</span><strong>${plan.price}</strong><span>per month</span></p>${checks(plan.services)}${btn('Request this plan', '/request-a-quote?plan=' + plan.slug, index === 1 ? 'gold' : 'ghost')}</article>`).join('')}</div>`;
 
@@ -52,12 +87,9 @@ export function writeOutsourcingPages(write) {
     ${responsiveImage({ name: 'hero-review', widths: [480, 768, 1100], sizes: '(max-width: 680px) calc(100vw - 40px), (max-width: 1260px) 45vw, 575px', alt: 'Reviewing financial statements and working schedules', priority: true })}
     <figcaption><span>${icon('clipboard-check')}</span><div><strong>Month-end reporting</strong><small>Reconciled balances and a clear list of open items</small></div></figcaption>
   </figure></div></section>
-  <section class="nx-platforms" aria-label="Accounting platforms"><div class="container"><span>Work in your existing systems</span><ul><li>Xero</li><li>QuickBooks Online</li><li>MYOB</li><li>Microsoft Excel</li></ul></div></section>
-  ${section(heading('Choose the support your team needs', 'Start with one workflow or bring several finance tasks into an ongoing engagement.', 'WAYS TO WORK WITH NEXA') +
-    `<div class="nx-audiences">${audiences.map((x, i) => `<a href="${x.path}" class="nx-audience nx-audience--${i}">
-    <div class="nx-audience__photo">${responsiveImage({ ...examples[i], widths: [480, 800], sizes: '(max-width: 680px) calc(100vw - 40px), 40vw' })}</div>
-    <div class="nx-audience__body"><span class="ico">${icon(x.icon)}</span><h3>${x.title}</h3><p>${x.description}</p><span class="link-arrow">Explore this option ${icon('arrow-right')}</span></div></a>`).join('')}</div>`)}
+  ${section(heading('Choose the right support for your team', 'Start with one workflow or hand over a recurring set of finance tasks.') + audienceCards(), false, 'work-with-nexa')}
   ${section(heading('What you can outsource', 'From the day-to-day ledger to forward-looking reports, every service starts with agreed outputs.', 'SERVICES') + cards(services) + `<p class="nx-more">${btn('All Outsourcing Services', '/services', 'ghost')}</p>`, true, 'outsourcing-services')}
+  ${section(heading('Technologies we work with', 'Keep your accounting file and reporting tools in place. We agree access and outputs with you before work begins.') + technologyCards() + `<p class="nx-more">${btn('Explore Our Technology Stack', '/technologies', 'ghost')}</p>`, false, 'technologies')}
   ${section(`<div class="nx-delivery"><div>${heading('Know what comes back to you', 'We agree the scope, reporting calendar and responsibilities before work begins. Each handover gives your team a clear view of completed work and open decisions.', 'HOW WE WORK')}${btn('Visit Why NEXA', '/why-nexa', 'ghost')}</div>
   <div class="nx-workpack"><div class="nx-workpack__top"><span class="ico">${icon('file-text')}</span><div><h3>An example month-end pack</h3><p>Illustrative deliverables</p></div></div><ul>
   <li>${icon('check')} Reconciliation schedules</li><li>${icon('check')} Monthly profit and loss and balance sheet</li><li>${icon('check')} Aged receivables and payables</li><li>${icon('check')} Open items and questions for review</li></ul><a class="link-arrow" href="${deliverablesPath}">Open the sample month-end pack ${icon('arrow-right')}</a></div></div>` + steps(), false, 'deliverables')}
@@ -66,9 +98,9 @@ export function writeOutsourcingPages(write) {
   ${request()}` }));
 
   page('/services', 'Accounting & finance outsourcing services', 'Choose recurring bookkeeping, month-end reporting, finance operations or a defined project.',
-    section(heading('Services you can hand over') + cards(services)) + section(heading('Engagement options') + cards(audiences, 2), true) + request());
+    section(heading('Services you can hand over') + cards(services)) + section(heading('Engagement options') + audienceCards(), true) + section(heading('Work in your existing tools', 'See the accounting and reporting platforms we use and what we deliver with each.') + btn('See Technologies', '/technologies', 'ghost')) + request());
   for (const s of services) {
-    page(s.path, s.title, s.description, section(heading('What your scope can include') + checks(s.outputs)) +
+    page(s.path, s.title, s.description, section(`<div class="nx-buyer-split"><div>${heading('What your scope can include')}${checks(s.outputs)}</div>${samplePanel(s.slug)}</div>`) +
       section(heading('How we work with your team') + steps(), true) + request(`Discuss ${s.title.toLowerCase()}`, 'Tell us how you currently handle the work and what you need back.', '/request-a-quote?service=' + s.slug),
       { trail: [['Services', '/services'], [s.title]], action: btn('Request a Quote', '/request-a-quote?service=' + s.slug, 'gold') });
   }
@@ -88,13 +120,30 @@ export function writeOutsourcingPages(write) {
     { action: btn('Request a Quote', '/request-a-quote', 'gold') });
 
   page(audienceRoutes.firms, 'White-label accounting for firms', 'Add back-office bookkeeping and month-end capacity while your practice keeps the client relationship and final sign-off.',
-    section(heading('Where we fit into your practice') + checks(['Bookkeeping and reconciliations in your client files', 'Month-end schedules and review-ready workpapers', 'Client queries routed through your nominated contact', 'Recurring capacity, defined projects or a trial file'])) +
-    section(heading('Your templates, approvals and quality review') + steps(), true) +
-    request('Scope white-label capacity', 'Share your file volume, turnaround and review process. We can start with one representative file.', '/request-a-quote?audience=firms'));
+    buyerIntro('firms') + firstMonth('firms') +
+    section(heading('Choose how to start') + cards([
+      { title: 'Pilot file', icon: 'file-text', description: 'Start with one representative file, agreed workpapers and a named reviewer.' },
+      { title: 'Recurring capacity', icon: 'calendar', description: 'Set a recurring schedule for the files and workflows your practice wants to hand over.' },
+      { title: 'Defined project', icon: 'layers', description: 'Scope a cleanup, reconciliation backlog or reporting project with a clear handover.' },
+    ])) + buyerFaqs('firms') +
+    request('Scope white-label capacity', 'Share your file volume, turnaround and review process. We can start with one representative file.', '/request-a-quote?audience=firms'),
+    { eyebrow: 'FOR ACCOUNTING FIRMS', action: btn(buyerGuides.firms.quote, '/request-a-quote?audience=firms') });
   page(audienceRoutes.businesses, 'Outsourced finance for businesses', 'Stay on top of your books, supplier balances, customer collections and month-end reporting.',
+    buyerIntro('businesses') + firstMonth('businesses') +
     section(heading('Build the scope around your finance team') + cards(services)) +
-    section(heading('Compare monthly options') + pricingCards(), true) +
-    request('Scope your finance workflow', 'Tell us what you want to hand over, your software and how often you need the outputs.', '/request-a-quote?audience=businesses'));
+    section(heading('Compare monthly options', 'Starting prices in USD for one entity.') + pricingCards(), true) + buyerFaqs('businesses') +
+    request('Scope your finance workflow', 'Tell us what you want to hand over, your software and how often you need the outputs.', '/request-a-quote?audience=businesses'),
+    { eyebrow: 'FOR BUSINESS OWNERS', action: btn(buyerGuides.businesses.quote, '/request-a-quote?audience=businesses') });
+
+  page('/technologies', 'Accounting & reporting technologies', 'See the accounting platforms, spreadsheets and reporting tools we use in outsourced finance engagements.',
+    section(heading('Tools we work with', 'Tell us which platform you use and what you need back each month.') + technologyCards()) +
+    section(heading('How we work in your systems') + cards([
+      { title: 'Keep control of access', icon: 'lock', description: 'Agree which accounts and files NEXA needs and who approves access changes.' },
+      { title: 'Agree what gets delivered', icon: 'clipboard-check', description: 'Decide which work belongs in your accounting platform and which schedules or dashboards you want delivered separately.' },
+      { title: 'Plan migrations by scope', icon: 'layers', description: 'If you’re changing platforms, we can agree the chart mapping, opening balances and handover checks before work starts.', path: '/services/cleanup-migration' },
+    ]), true) + request('Tell us what you already use', 'Include your accounting platform, reporting tools and any planned migration in your enquiry.'),
+    { eyebrow: 'TECHNOLOGIES', action: btn('Request a Quote', '/request-a-quote') });
+
   page('/australia', 'Accounting outsourcing for Australia', 'Remote bookkeeping and finance support for Australian businesses and white-label capacity for accounting practices.',
     section(heading('Work with a team that fits your workflow') + cards(audiences, 2)) +
     section(heading('Scope and responsibilities') + checks(['Xero, MYOB or other agreed accounting tools', 'Handover times aligned with your team', 'Reconciliations and review schedules scoped in writing', 'Final sign-off, BAS lodgement and regulated advice remain with the client or appointed practitioner']), true) +
@@ -112,6 +161,7 @@ export function writeOutsourcingPages(write) {
 
   page(deliverablesPath, 'Sample finance deliverables', 'See how monthly financial reporting, cash movements and follow-up items can look in an outsourced finance engagement.',
     section(sampleWorkspace()) +
+    section(heading('Explore individual examples', 'These illustrative outputs show what each workflow can produce.') + `<div class="nx-output-grid">${services.map(service => samplePanel(service.slug)).join('')}</div>`, true) +
     section(heading('What we tailor for your team') + cards([
       { title: 'Business owners', icon: 'bar-chart', description: 'Agree which numbers, exceptions and actions belong in your monthly management pack.', path: '/for-businesses' },
       { title: 'Accounting practices', icon: 'briefcase', description: 'Agree the schedules, review notes and handover format for white-label work.', path: '/for-accounting-firms' },
@@ -122,6 +172,11 @@ export function writeOutsourcingPages(write) {
   page('/pricing', 'Outsourcing pricing', 'Indicative USD starting rates. Choose a monthly package or request a quote for dedicated capacity or a project.',
     section(pricingCards() + '<p class="muted nx-more">Monthly plans cover one entity. Transaction limits refer to bank and card lines. Setup, backlog, software and applicable taxes are quoted separately. Payroll covers input preparation.</p>') +
     section(heading('Compare monthly plans') + comparisonTable() + planFinder(), true, 'compare') +
+    section(heading('What changes your quote?') + cards([
+      { title: 'Volume and entities', icon: 'layers', description: 'More transactions, accounts or legal entities can change the time needed for processing and review.' },
+      { title: 'Frequency and outputs', icon: 'calendar', description: 'Weekly bookkeeping, forecasts, payroll inputs and custom dashboards can change the scope.' },
+      { title: 'Setup and backlog', icon: 'clipboard-check', description: 'We scope historical cleanup, software subscriptions, migration and setup separately where needed.' },
+    ])) +
     section(heading('Projects & specialist support') +
       '<dl class="nx-prices"><div><dt>Hourly bookkeeping support</dt><dd>From USD 15/hour</dd></div><div><dt>KPI dashboard setup</dt><dd>From USD 450/project</dd></div><div><dt>Financial modelling</dt><dd>From USD 650/project</dd></div><div><dt>Automated reporting setup</dt><dd>From USD 550/project</dd></div><div><dt>Virtual CFO support</dt><dd>From USD 950/month</dd></div><div><dt>White-label or dedicated capacity</dt><dd>Custom quote</dd></div></dl>', true) +
     section(heading('Pricing questions') + faqs()) + request(), { head: engagementAssets });

@@ -13,8 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
         link.hidden = true;
         return;
       }
-      const plan = knownVolume ? plans[Math.max(Number(volume.value), Number(support.value))] : undefined;
-      const query = new URLSearchParams({ audience: 'businesses', volume: volume.selectedOptions[0].dataset.volumeLabel });
+      const plan = knownVolume ? plans[Math.max(Number(volume.value), support.selectedIndex)] : undefined;
+      const query = new URLSearchParams({ audience: 'businesses', support: support.value, volume: volume.selectedOptions[0].dataset.volumeLabel });
       if (plan) query.set('plan', plan.slug);
       status.textContent = plan
         ? `${plan.name}, from USD ${plan.price}/month. We’ll confirm the scope in your quote.`
@@ -35,14 +35,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const volume = form.elements.namedItem('estimated_workload');
   const plan = form.elements.namedItem('plan');
   const service = form.elements.namedItem('service');
-  const requestedVolume = new URLSearchParams(location.search).get('volume');
-  if (Array.from(volume.options).some(option => option.value === requestedVolume)) volume.value = requestedVolume;
+  const support = form.elements.namedItem('support');
+  const selectedFields = [plan, service, volume, support];
+  const query = new URLSearchParams(location.search);
+  for (const [select, key] of [[volume, 'volume'], [support, 'support']]) {
+    const value = query.get(key);
+    if (Array.from(select.options).some(option => option.value === value)) select.value = value;
+  }
   const updateSummary = () => {
-    const selected = [plan, service, volume].filter(select => select.value).map(select => select.selectedOptions[0].textContent);
+    const selected = selectedFields.filter(select => select.value).map(select => select.selectedOptions[0].textContent);
     summary.textContent = selected.length ? 'Selected for your quote · ' + selected.join(' · ') : '';
     summary.hidden = !selected.length;
   };
-  [plan, service, volume].forEach(select => select.addEventListener('change', updateSummary));
+  selectedFields.forEach(select => select.addEventListener('change', updateSummary));
   form.addEventListener('reset', () => requestAnimationFrame(updateSummary));
   updateSummary();
 });

@@ -124,6 +124,7 @@ const pages = [
   ['Australia', '/australia', 'Accounting outsourcing for Australian businesses and practices.'],
   ['Why NEXA', '/why-nexa', 'Scope, approvals, quality review and handovers.'],
   ['Pricing', '/pricing', 'Compare USD packages and find a starting plan.'],
+  ['Technologies', '/technologies', 'Work with Xero, QuickBooks Online, MYOB, Microsoft Excel and Power BI.'],
   ['Sample Deliverables', '/sample-deliverables', 'See an example month-end pack, cash movements, and items for review.'],
   ['About', '/about', 'Learn about NEXA and download the company profile.'],
   ['Contact', '/contact', 'Reach our team by email, phone or enquiry form.'],

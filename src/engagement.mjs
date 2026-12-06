@@ -1,6 +1,6 @@
 import { checks, esc, icon } from './lib.mjs';
 import { plans } from './content/outsourcing.mjs';
-import { volumes } from './quote-form.mjs';
+import { supportLevels, volumes } from './quote-form.mjs';
 
 export const deliverablesPath = '/sample-deliverables';
 export const engagementAssets = '<link rel="stylesheet" href="/assets/css/engagement.css"><script src="/assets/js/engagement.js" defer></script>';
@@ -28,7 +28,7 @@ export function planFinder() {
     <div><h3>Find a starting plan</h3><p>For one entity. Select your volume and the highest level of support you need.</p></div>
     <div class="nx-finder__controls">
       <label>Bank or card transactions<select data-finder-volume><option value="">Choose a range</option>${options.map(([label, rank]) => `<option value="${rank}" data-volume-label="${esc(label)}">${esc(label)}</option>`).join('')}</select></label>
-      <label>What do you need?<select data-finder-support><option value="0">Monthly books and reports</option><option value="1">Fortnightly or payroll (up to 5)</option><option value="2">Weekly, forecasts or payroll (up to 10)</option><option value="3">Multiple entities or payroll over 10</option></select></label>
+      <label>What do you need?<select data-finder-support>${supportLevels.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join('')}</select></label>
     </div>
     <div class="nx-finder__result" aria-live="polite"><p data-finder-recommendation>Select a transaction range to start.</p><a class="btn btn--navy" data-finder-link href="/request-a-quote" hidden>Request this plan</a></div>
     <script type="application/json" data-finder-plans>${JSON.stringify(plans.map(({ name, slug, price }) => ({ name, slug, price })))}</script>
