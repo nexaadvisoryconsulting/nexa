@@ -46,7 +46,7 @@ export function writeOutsourcingPages(write) {
     <span class="eyebrow">ACCOUNTING &amp; FINANCE OUTSOURCING</span>
     <h1>Your outsourced <em>finance team.</em></h1>
     <p class="lead">Bookkeeping, month-end reporting and finance operations for businesses across Nepal. White-label delivery for accounting firms abroad.</p>
-    <div class="btn-row">${btn('Request a Quote', '/request-a-quote', 'gold')}<a class="nx-hero-link" href="/services">Explore Services ${icon('arrow-right')}</a></div>
+    <div class="btn-row">${btn('Request a Quote', '/request-a-quote', 'navy')}<a class="nx-hero-link" href="/services">Explore Services ${icon('arrow-right')}</a></div>
     <ul class="nx-hero-points"><li>${icon('check')} Defined deliverables</li><li>${icon('check')} Work in your systems</li></ul>
   </div><figure class="nx-home-visual">
     ${responsiveImage({ name: 'hero-review', widths: [480, 768, 1100], sizes: '(max-width: 680px) calc(100vw - 40px), (max-width: 1260px) 45vw, 575px', alt: 'Reviewing financial statements and working schedules', priority: true })}
@@ -57,11 +57,11 @@ export function writeOutsourcingPages(write) {
     `<div class="nx-audiences">${audiences.map((x, i) => `<a href="${x.path}" class="nx-audience nx-audience--${i}">
     <div class="nx-audience__photo">${responsiveImage({ ...examples[i], widths: [480, 800], sizes: '(max-width: 680px) calc(100vw - 40px), 40vw' })}</div>
     <div class="nx-audience__body"><span class="ico">${icon(x.icon)}</span><h3>${x.title}</h3><p>${x.description}</p><span class="link-arrow">Explore this option ${icon('arrow-right')}</span></div></a>`).join('')}</div>`)}
-  ${section(heading('What you can outsource', 'From the day-to-day ledger to forward-looking reports, every service starts with agreed outputs.', 'SERVICES') + cards(services.slice(0, 6)) + `<p class="nx-more">${btn('All Outsourcing Services', '/services', 'ghost')}</p>`, true)}
+  ${section(heading('What you can outsource', 'From the day-to-day ledger to forward-looking reports, every service starts with agreed outputs.', 'SERVICES') + cards(services) + `<p class="nx-more">${btn('All Outsourcing Services', '/services', 'ghost')}</p>`, true, 'outsourcing-services')}
   ${section(`<div class="nx-delivery"><div>${heading('Know what comes back to you', 'We agree the scope, reporting calendar and responsibilities before work begins. Each handover gives your team a clear view of completed work and open decisions.', 'HOW WE WORK')}${btn('Visit Why NEXA', '/why-nexa', 'ghost')}</div>
   <div class="nx-workpack"><div class="nx-workpack__top"><span class="ico">${icon('file-text')}</span><div><h3>An example month-end pack</h3><p>Illustrative deliverables</p></div></div><ul>
-  <li>${icon('check')} Reconciliation schedules</li><li>${icon('check')} Monthly profit and loss and balance sheet</li><li>${icon('check')} Aged receivables and payables</li><li>${icon('check')} Open items and questions for review</li></ul><a class="link-arrow" href="${deliverablesPath}">Open the sample month-end pack ${icon('arrow-right')}</a></div></div>` + steps())}
-  ${section(heading('Finance support by industry', 'See what outsourcing could look like in your sector.', 'INDUSTRIES') + cards(priorityIndustries.slice(0, 6)) + `<p class="nx-more">${btn('View Industry Coverage', '/industries', 'ghost')}</p>`, true)}
+  <li>${icon('check')} Reconciliation schedules</li><li>${icon('check')} Monthly profit and loss and balance sheet</li><li>${icon('check')} Aged receivables and payables</li><li>${icon('check')} Open items and questions for review</li></ul><a class="link-arrow" href="${deliverablesPath}">Open the sample month-end pack ${icon('arrow-right')}</a></div></div>` + steps(), false, 'deliverables')}
+  ${section(heading('Finance support by industry', 'See what outsourcing could look like in your sector.', 'INDUSTRIES') + cards(priorityIndustries.slice(0, 6)) + `<p class="nx-more">${btn('View Industry Coverage', '/industries', 'ghost')}</p>`, true, 'industry-coverage')}
   ${section(heading('Monthly packages', 'Starting prices for one entity. White-label capacity and project work are quoted by scope.', 'PRICING') + pricingCards() + `<p class="nx-more"><a class="link-arrow" href="/pricing">Compare full plans and project fees ${icon('arrow-right')}</a></p>`)}
   ${request()}` }));
 
